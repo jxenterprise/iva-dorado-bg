@@ -7,7 +7,7 @@
  *   · leer()       lo que se escribe o se pega → pesos enteros
  *   · conPuntos()  1252600 → «1.252.600»
  *   · reformatear() pone los puntos MIENTRAS se escribe sin mover el cursor
- *   · calcular()   el IVA y lo que hay que cobrar en cada caso
+ *   · calcular()   el IVA del valor de la reserva
  *
  *  Reglas (pedidas por JX):
  *   · IVA = valor × 19 %.
@@ -15,7 +15,6 @@
  *     (237.994,19 → 237.995): así nunca se cobra de menos.
  *   · Las cuentas se hacen con números ENTEROS (en «diezmilésimas»), no con
  *     decimales de calculadora: 1.425.000 × 19 % da 270.750 exacto, siempre.
- *   · Extranjero no residente → IVA 0 (exento).
  *
  *  Lo usa: js/app.js → window.LogicaIVA
  * ===================================================================== */
@@ -96,40 +95,26 @@
 
   /* ================================================================
    * 5) CALCULAR
-   *    valor: pesos enteros (≥ 0)
-   *    modo: 'iva' (la reserva ya está pagada: se cobra solo el IVA)
-   *          'alojamiento' (paga el alojamiento aquí, tipo Booking: alojamiento + IVA)
-   *    huesped: 'colombiano' (también extranjero residente) | 'extranjero' (no residente: exento)
+   *    valor: pesos enteros (≥ 0) del valor de la reserva.
+   *    Devuelve el IVA ya redondeado hacia arriba al siguiente peso.
    * ================================================================ */
-  function calcular(valor, modo, huesped) {
+  function calcular(valor) {
     valor = Math.max(0, Math.floor(Number(valor) || 0));
-    var exento = huesped === 'extranjero';
     var n = valor * TARIFA_BP;                       // IVA × 10.000 (entero exacto)
     var ivaPesos = Math.floor(n / 10000);            // parte entera del IVA
     var resto = n % 10000;                           // lo que sobra, en diezmilésimas de peso
-    var ivaRedondeado = resto ? ivaPesos + 1 : ivaPesos;   // centavos → siguiente peso
-    var iva = exento ? 0 : ivaRedondeado;
-    var cobrar = modo === 'alojamiento' ? valor + iva : iva;
     return {
-      valor: valor, modo: modo === 'alojamiento' ? 'alojamiento' : 'iva', huesped: exento ? 'extranjero' : 'colombiano',
-      tarifa: TARIFA, exento: exento,
-      iva: iva,                                       // lo que se cobra de IVA (ya redondeado)
-      ivaCalculado: ivaRedondeado,                    // el IVA que tendría un colombiano (para mostrar en el exento)
-      exacto: { pesos: ivaPesos, centavos: Math.floor(resto / 100), resto: resto },
-      redondeado: !!resto,                            // true si el IVA traía centavos y se subió al siguiente peso
-      cobrar: cobrar                                  // lo que hay que cobrarle al huésped
+      valor: valor,
+      tarifa: TARIFA,
+      iva: resto ? ivaPesos + 1 : ivaPesos,          // lo que se cobra de IVA (centavos → siguiente peso)
+      redondeado: !!resto                            // true si el IVA traía centavos y se subió al siguiente peso
     };
-  }
-  /** «237.994,19» (el IVA exacto, con centavos). */
-  function textoExacto(r) {
-    var c = String(r.exacto.centavos);
-    return conPuntos(r.exacto.pesos) + ',' + (c.length < 2 ? '0' + c : c) + (r.exacto.resto % 100 ? '…' : '');
   }
 
   var API = {
     TARIFA: TARIFA, MAX_DIGITOS: MAX_DIGITOS,
     conPuntos: conPuntos, tarifaTexto: tarifaTexto, leer: leer, reformatear: reformatear,
-    calcular: calcular, textoExacto: textoExacto
+    calcular: calcular
   };
   raiz.LogicaIVA = API;
   if (typeof module !== 'undefined' && module.exports) { module.exports = API; }

@@ -2,6 +2,8 @@
 
 Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.**
 
+> ⚠️ **VERSIÓN ACTUAL = v2 (2026-11-26).** JX pidió dejar **solo** el cálculo del IVA del 19 % sobre el valor de la reserva + el historial: «solo una pantalla donde coloque el precio y saque el 19 %… elimina todo el resto». Se quitaron Alojamiento + IVA, Colombiano/Extranjero, la guía, el botón Tema, «Sin puntos», el «IVA exacto» y los textos de ayuda. Lo de la v1 de abajo queda como historia; **lo vigente es la sección «v2» y el MAPA DEL CÓDIGO**.
+
 ## De qué trata
 
 - **Qué es:** herramienta interna de una sola página (HTML + CSS + JS, sin servidor ni librerías) para que recepción saque el **IVA del 19 %** sin calculadora y sin equivocarse. Pedido de JX: «si lo hacemos mal nos toca pagar a nosotros el restante». Se escribe el valor (los puntos de miles se ponen solos: `1.252.600`) y la web da lo que hay que cobrar.
@@ -46,7 +48,18 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 - **Patrones de componente:** `.opciones` + `.opcion` (radios de verdad pintados como 2 botones grandes; el escogido en dorado) · `.valor__caja` (campo grande con «$» y la ✕ de borrar) · `.resultado` (etiqueta en mayúsculas, monto grande, detalle de la cuenta, «IVA exacto» cuando hubo redondeo, botones Copiar y Sin puntos; `data-estado` vacio/cero/listo; brillo dorado al cambiar de botón) · `.historial` · `.guia` (puntos verde / aro gris / dorado) · `.boton--primario/--secundario/--chico` · `.boton-mini` (tema) · `.enlace--peligro` · `<dialog class="dialogo">` · `.aviso` flotante · pantalla de carga «Trazo de oro» v2.1 (`data-fondo="vidrio"`).
 - **Modo de diseño usado:** 2 — identidad Dorado Plaza (la misma de las otras webs de recepción), con el modo noche negro que pidió JX.
 
-## Las respuestas de JX y las decisiones (y por qué)
+## v2 · Las respuestas de JX y las decisiones (2026-11-26) — VIGENTE
+
+| Decisión | Motivo |
+|---|---|
+| Una sola pantalla: **Valor de la reserva** → botón **Calcular** (o Enter) → **IVA 19 %** + **Copiar** | JX: «solo quiero sacar el IVA del precio de la reserva… más nada». Respuestas a las preguntas: «Botón Calcular + Enter» y «Un solo botón Copiar» (con puntos). |
+| El resultado solo se ve después de Calcular y **se esconde al cambiar el valor** | Que nunca quede en pantalla el IVA de otro valor. |
+| **Rueda de carga** («Trazo de oro», vidrio) **cada vez que se abre** (`data-inicio="siempre"`) y **cada vez que se calcula**: se llena 0 → 100 % en 1,15 s, pausa 0,15 s y sale con su destello ≈ **2,5 s en total** (medido: 2.485 ms) | JX: «que gire completo y se complete… que no demore mucho… 2.5 segundos solamente». Respuesta: «Cada vez que se abre». |
+| Modo noche **automático sin botón** (6 p. m.–6 a. m.); `tema.js` ya no lee ajustes guardados | Respuesta de JX: «Automático sin botón». |
+| **Historial**: una línea por cada Calcular (mismo valor seguido → solo actualiza la hora); muestra **IVA**, **valor de la reserva**, **día y fecha** («Jueves 26 nov 2026») y **hora exacta con segundos** («10:00:13 a. m.», hora Colombia). 24 h, máx. 30, solo en el equipo; «Borrar historial» con confirmación | JX: «agreguemos más información: la fecha, el día, la hora exacta». |
+| Se mantienen: puntos al escribir, pegar con formatos, máx. 12 cifras, redondeo al siguiente peso, cuentas con enteros, logo, h1, crédito JX, privacidad | Son la base de la calculadora (no son botones ni texto extra). |
+
+## v1 · Las respuestas de JX y las decisiones (y por qué) — HISTORIA (reemplazada por la v2)
 
 | Decisión | Motivo |
 |---|---|
@@ -65,7 +78,20 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 | Web aparte para Recepción Bocagrande, privada, en Cloudflare | JX: «Dame lo mejor». |
 | ES5 (sin flechas, `let/const` ni `?.`) | Funciona en los computadores viejos de recepción. |
 
-## 🗂️ ÍNDICE DE ZONAS EDITABLES
+## 🗂️ ÍNDICE DE ZONAS EDITABLES (v2 — vigente)
+
+| Zona (archivo → lugar) | Qué contiene | Se repite en |
+|---|---|---|
+| `js/iva.js → TARIFA` | % de IVA (hoy 19; admite hasta 2 decimales) | la página lo pinta sola en todo `.tarifa` (resultado e historial) |
+| `js/iva.js → MAX_DIGITOS` | máximo de cifras del valor (12) | mensajes «Máximo 12 cifras» (los arma app.js) |
+| `js/app.js → LLENADO (1150 ms)`, `PAUSA (150 ms)` | cuánto dura la rueda (≈ 2,5 s con la salida del cargador) | comentario del cargador en `index.html`; README §2 |
+| `js/app.js → MAX_HISTORIAL (30)`, `HORAS_HISTORIAL (24)` | reglas del historial | README §4 |
+| `js/app.js → DIAS`, `MESES`, `horaDe()`, `fechaDe()` | cómo se escriben día, fecha y hora en el historial | — |
+| `index.html` | ENCABEZADO (logo, h1) · CALCULAR (`#valor`, `#btn-borrar`, `#valor-aviso`, `#btn-calcular`, `#resultado` con `#res-monto` y `#btn-copiar`, `#res-lector`) · HISTORIAL (`#historial-vacio`, `#lista-historial`, `#historial-nota`, `#btn-borrar-historial`) · PIE (crédito exacto) · `#dlg-confirmar` · `#aviso` | — |
+
+**Datos que se repiten (v2):** el modo noche (18:00–6:00) en `js/tema.js` **y** `app.js → temaDeLaHora()`; `theme-color` (#FBF8F1 / #000000) en `index.html`, `tema.js` y `app.js → aplicarTema()`.
+
+## 🗂️ ÍNDICE DE ZONAS EDITABLES (v1 — historia)
 
 | Zona (archivo → lugar) | Qué contiene | Se repite en |
 |---|---|---|
@@ -78,7 +104,18 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 
 **Datos que se repiten en el código:** el modo noche automático (18:00–6:00) está en `js/tema.js` **y** en `app.js → temaEfectivo()`; `theme-color` (#FBF8F1 / #000000) en `index.html`, `tema.js` y `app.js → aplicarTema()`; el prefijo `iva-dp-bg:` en `tema.js` y `app.js`. Si cambia uno, cambiar todos.
 
-## 🧭 MAPA DEL CÓDIGO
+## 🧭 MAPA DEL CÓDIGO (v2 — vigente)
+
+- **`sitio/index.html`:** `<head>` igual que la v1. Cargador: `data-fondo="vidrio" data-auto="inicio" data-inicio="siempre" data-etiqueta="Calculadora de IVA" data-mensajes="Preparando la calculadora…"` (sin `data-minimo`: el tiempo lo maneja app.js). Cuerpo: encabezado (logo + h1) · tarjeta con el campo, **Calcular** y `#resultado` (oculto hasta calcular) · historial · pie con el crédito · diálogo · aviso.
+- **`sitio/js/iva.js`:** igual que la v1, salvo `calcular(valor)` → `{ valor, tarifa, iva, redondeado }` (ya no recibe modo ni huésped; se quitó `textoExacto`).
+- **`sitio/js/tema.js`:** solo la hora (sin ajustes guardados).
+- **`sitio/js/app.js`** (11 módulos): 1 utilidades · 2 almacén (`iva-dp-bg:historial`) · 3 hora de Colombia (`horaDe` con segundos, `fechaDe`) · 4 **Rueda** (`girar(mensaje, alSalir)`: `DoradoLoader.mostrar({motivo:'rueda'})` + `progreso()` 0 → 100 en `LLENADO`, pausa, `alSalir()` pinta el resultado y `ocultar({motivo:'rueda'})`; `girando` evita doble clic) · 5 campo del valor (igual que la v1; Enter = Calcular) · 6 `alCambiarValor` (habilita Calcular, esconde el resultado viejo) y `calcular` · 7 copiar · 8 historial (`{t, v, i}`; `entradaSana` recalcula el IVA desde el valor, así también sirven las líneas de la v1) · 9 tema por la hora · 10 confirmar y aviso · 11 arranque (la rueda gira completa al entrar).
+- **`sitio/css/estilos.css`:** mismas variables y diseño; se quitaron las secciones 7 (opciones) y 10 (guía), el botón de tema y las notas del pie; nuevo `.boton--ancho`, `.historial__valor` y `.resultado--largo` (IVA de 12+ cifras en letra más chica).
+
+### Pruebas v2 (2026-11-26, Node + Edge/Playwright sobre `sitio/` en local)
+Cuentas: 300.001 valores contra BigInt, 0 diferencias; 1.425.000 → 270.750; 1.252.601 → 237.995; máximo 999.999.999.999 → 190.000.000.000. Página: rueda al entrar 2.485 ms y al calcular 2.487 ms; resultado oculto mientras gira y al cambiar el valor; Enter; Copiar (portapapeles real); historial con día, fecha y hora exacta, se conserva al recargar, Borrar historial; tema claro de día y negro de noche; anchos 300–1920 px sin scroll de lado; botones ≥ 44 px; **axe-core 4.10 (WCAG 2.2 AA): 0 problemas en claro y noche**; 0 errores de consola.
+
+## 🧭 MAPA DEL CÓDIGO (v1 — historia)
 
 ### `sitio/index.html`
 Una sola página; en el `<head>`: privacidad (robots/referrer), íconos, `preload` de Karla, `cargador-dorado.min.css`, `estilos.css` y `tema.js` (síncrono). Primer elemento del `<body>`: el cargador con `data-fondo="vidrio" data-auto="inicio" data-minimo="1500" data-etiqueta="Calculadora de IVA"` (**sin** `data-inicio="siempre"`: sale la primera vez de la sesión). Al final, con `defer`: `iva.js` y `app.js`.
@@ -134,3 +171,5 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 ## Historial
 - **2026-11-26 · v1.** Preguntas a JX y respuestas (2 casos con 2 botones, colombiano/extranjero, centavos al siguiente peso, copiar, historial, guía, modo noche negro, web aparte, carga la primera vez). Construida y probada completa.
 - **2026-11-26 · Cambio de dirección.** Se revisó la versión publicada y era idéntica a `sitio/`: las cuentas dieron exactas y no hubo errores. Como Cloudflare no deja renombrar un `*.pages.dev`, JX creó el proyecto nuevo `calculador-iva-dorado-bg`. Se comprobó que los 12 archivos publicados son idénticos a `sitio/` y que `README.md` y `CLAUDE.md` no quedaron expuestos. El historial y el tema de cada equipo se guardan por dirección, así que en la nueva arrancan vacíos.
+- **2026-11-26 · Conexión con GitHub.** La carpeta local se enlazó con `https://github.com/jxenterprise/iva-dorado-bg` (rama `main`). El push falló con un 403 porque la cuenta de este equipo (Jampier-Developer) no tiene permiso de escritura: falta agregarla como colaboradora o iniciar sesión con la cuenta jxenterprise. El repo es **público**, y se le recomendó a JX volverlo privado.
+- **2026-11-26 · v2 «solo el IVA».** Se simplificó a una sola pantalla: valor → Calcular → IVA + Copiar, con historial. La rueda de carga sale al entrar y al calcular (≈ 2,5 s). El modo noche es automático y sin botón. El historial muestra día, fecha y hora exacta. Se quitó todo lo demás (ver la sección «v2»). Probada completa (ver «Pruebas v2»).

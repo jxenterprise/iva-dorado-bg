@@ -1,9 +1,9 @@
 # Calculadora de IVA · Recepción · Hotel Dorado Plaza Bocagrande
 
-Página para recepción: escribes el valor de la reserva y te dice **exacto** cuánto cobrar de **IVA (19 %)**, sin calculadora y sin equivocarte. Los puntos de miles se ponen solos mientras escribes (`1.252.600`).
+Página para recepción: escribes el valor de la reserva, tocas **Calcular** y te dice **exacto** cuánto es el **IVA (19 %)**, sin calculadora y sin equivocarte. Los puntos de miles se ponen solos mientras escribes (`1.252.600`).
 
-- **Solo IVA:** la reserva ya está pagada → se cobra solo el IVA. Ej.: 1.425.000 × 19 % = **270.750**.
-- **Alojamiento + IVA:** paga el alojamiento aquí (tipo Booking) → colombiano: **1.695.750**; extranjero: solo **1.425.000**.
+- Ejemplo: 1.425.000 × 19 % = **270.750**.
+- Dirección: **https://calculador-iva-dorado-bg.pages.dev/**
 - Funciona en el computador de recepción y en el celular. Las cuentas se hacen en tu equipo: **no se envía nada a internet**.
 
 ---
@@ -11,9 +11,9 @@ Página para recepción: escribes el valor de la reserva y te dice **exacto** cu
 ## Índice
 
 1. [Cómo se usa](#1-cómo-se-usa)
-2. [Los 4 casos (con el mismo valor)](#2-los-4-casos-con-el-mismo-valor)
+2. [La pantalla de carga](#2-la-pantalla-de-carga)
 3. [Centavos: siempre el siguiente peso](#3-centavos-siempre-el-siguiente-peso)
-4. [Copiar e historial del turno](#4-copiar-e-historial-del-turno)
+4. [Copiar e historial](#4-copiar-e-historial)
 5. [A quién se le cobra el IVA](#5-a-quién-se-le-cobra-el-iva)
 6. [Modo noche](#6-modo-noche)
 7. [Qué hay en esta carpeta](#7-qué-hay-en-esta-carpeta)
@@ -29,42 +29,35 @@ Página para recepción: escribes el valor de la reserva y te dice **exacto** cu
 
 ## 1. Cómo se usa
 
-1. Escoge **qué vas a cobrar**: **Solo IVA** (viene escogido) o **Alojamiento + IVA**.
-2. Escoge el **huésped**: **Colombiano** (viene escogido; también extranjero residente) o **Extranjero** (no residente).
-3. Escribe el **valor** sin IVA. Solo números: los puntos se ponen solos. En el celular sale el teclado de números.
-4. El resultado sale **al instante** en grande, con la cuenta debajo para que la puedas revisar.
-5. **Copiar** (con puntos) o **Sin puntos**, si lo vas a pegar en otro lado.
+1. Escribe el **valor de la reserva** (sin IVA). Solo números: los puntos se ponen solos. En el celular sale el teclado de números.
+2. Toca **Calcular** (o da **Enter**).
+3. Sale el **IVA** en grande. **Copiar** lo copia con puntos (`270.750`), por ejemplo para WhatsApp.
 
-> Cada vez que abres la página arranca limpia en **Solo IVA + Colombiano**, para que nadie herede lo que dejó el turno anterior.
+> Si cambias el valor, el resultado anterior se esconde hasta que vuelvas a tocar **Calcular**: así nunca queda en pantalla el IVA de otro valor.
 > Para borrar el valor: la **✕** del campo o la tecla **Esc**.
 
-## 2. Los 4 casos (con el mismo valor)
+## 2. La pantalla de carga
 
-Con un valor de **1.425.000**:
-
-| Qué cobras | Colombiano | Extranjero no residente |
-|---|---|---|
-| **Solo IVA** (reserva ya pagada) | IVA **270.750** | **$ 0**: no se le cobra IVA |
-| **Alojamiento + IVA** (paga aquí, tipo Booking) | **1.695.750** (1.425.000 + 270.750) | **1.425.000** (solo el alojamiento) |
+La rueda dorada del logo («Trazo de oro») sale **cada vez que se abre la página** y **cada vez que se calcula**: se dibuja hasta el 100 %, destella y se va. Dura **unos 2,5 segundos** en total, para que el huésped no tenga que esperar.
 
 ## 3. Centavos: siempre el siguiente peso
 
 Si el IVA no da exacto, se cobra el **siguiente peso**, para no cobrar nunca de menos:
 
 - 1.252.601 × 19 % = 237.994,19 → se cobra **237.995**.
-- Debajo del resultado sale «IVA exacto: 237.994,19 → se cobra 237.995», para que nadie dude.
 
-Las cuentas se hacen con **números enteros** (no con los decimales de una calculadora), así que el resultado es exacto aunque el valor sea muy grande (hasta 999.999.999.999). Se comprobó contra una referencia exacta en más de 210.000 valores, sin una sola diferencia.
+Las cuentas se hacen con **números enteros** (no con los decimales de una calculadora), así que el resultado es exacto aunque el valor sea muy grande (hasta 999.999.999.999). Se comprobó contra una referencia exacta en más de 300.000 valores, sin una sola diferencia.
 
-## 4. Copiar e historial del turno
+## 4. Copiar e historial
 
-- **Copiar** copia lo que hay que cobrar con puntos (`270.750`), por ejemplo para WhatsApp. **Sin puntos** copia `270750`, para sistemas que no aceptan puntos.
-- **Historial del turno:** los cálculos de las últimas 24 horas (máximo 30), **solo en ese equipo**, con la hora, el caso, el huésped y el valor. Cada línea tiene su **Copiar**.
-  - Se guardan solos cuando dejas de escribir (2,5 segundos). Si sigues escribiendo o cambias de botón con el mismo valor, se actualiza esa misma línea, así no se llena de pedacitos.
-  - Copiar o dar **Enter** lo guarda de una vez.
+- **Copiar** copia el IVA con puntos (`270.750`).
+- **Historial:** cada vez que tocas **Calcular** se guarda una línea con el **IVA**, el **valor de la reserva**, el **día y la fecha** (ej. «Jueves 26 nov 2026») y la **hora exacta** con segundos (ej. «10:00:13 a. m.», hora de Colombia). Si calculas otra vez el mismo valor seguido, solo se actualiza la hora de esa línea.
+- Se guardan los cálculos de las últimas **24 horas** (máximo 30), **solo en ese equipo**.
 - **Borrar historial** lo deja vacío (pide confirmación). Si el equipo es compartido, bórralo cuando ya no lo necesites.
 
 ## 5. A quién se le cobra el IVA
+
+(Ya no aparece en la página, que solo calcula el 19 %; queda aquí como referencia.)
 
 - **Colombianos y extranjeros residentes** en Colombia: se cobra el IVA del 19 %.
 - **Extranjeros no residentes** (turistas): están **exentos** si cumplen los requisitos de la DIAN (Estatuto Tributario, art. 481 lit. d, y Decreto 297 de 2016). Si no los cumplen, se cobra como a un colombiano.
@@ -72,7 +65,7 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
 
 ## 6. Modo noche
 
-- Botón **Tema**: automático (noche de 6 p. m. a 6 a. m.), claro o noche.
+- **Automático, sin botón:** de 6 p. m. a 6 a. m. (hora de Colombia) la página se pone en modo noche; de día, clara. Cambia sola aunque la página siga abierta.
 - El modo noche es **negro de verdad** (fondo negro puro con dorado), también en la pantalla de carga.
 
 ## 7. Qué hay en esta carpeta
@@ -143,17 +136,17 @@ Hoy (noviembre de 2026) la tarifa es **19 %**. En el Congreso hay un proyecto de
 | No me deja escribir una coma o un punto | Es a propósito: los puntos se ponen solos y el valor va en pesos, sin centavos. |
 | Pegué un valor con centavos y los quitó | El valor va en pesos enteros; te avisa qué centavos quitó. |
 | «Máximo 12 cifras» | El valor más grande es 999.999.999.999. |
-| Me sale $ 0 | Escogiste **Extranjero** con **Solo IVA**: a un extranjero no residente no se le cobra IVA. |
-| El IVA no da lo de mi calculadora por 1 peso | Tenía centavos y se cobra el siguiente peso (lo dice debajo: «IVA exacto…»). |
+| El botón **Calcular** no se deja tocar | El valor está vacío o es 0: escribe el valor de la reserva. |
+| El IVA no da lo de mi calculadora por 1 peso | Tenía centavos y se cobra el siguiente peso (237.994,19 → 237.995). |
 | «No se pudo copiar» | El navegador bloqueó el portapapeles: selecciona el número y cópialo a mano, o abre la página publicada (https). |
 | «Este navegador no deja guardar» | Estás en modo incógnito o con el almacenamiento bloqueado: la calculadora funciona, pero el historial se pierde al cerrar. |
-| El tema cambió solo | En automático, el modo noche va de 6 p. m. a 6 a. m. Cámbialo con el botón **Tema**. |
+| El tema cambió solo | Es automático: el modo noche va de 6 p. m. a 6 a. m. |
 
 ## 13. Datos pendientes `{POR CONFIRMAR}`
 
 - ~~**La dirección final** en Cloudflare~~ ✅ Lista: https://calculador-iva-dorado-bg.pages.dev/
 - **Qué revisa el hotel** para dejar exento a un extranjero (documentos y pasos). La página solo dice «si cumplen los requisitos de la DIAN».
-- **Si el sistema del hotel acepta los puntos** al pegar (por eso están **Copiar** y **Sin puntos**).
+- **Si el sistema del hotel acepta los puntos** al pegar (hoy **Copiar** los copia con puntos; en la v1 existía también «Sin puntos»).
 - **La tarifa**: 19 % vigente; estar pendiente del proyecto de ley (punto 10).
 
 ## 14. Fuentes, licencias y propiedad
