@@ -3,16 +3,17 @@
  *  app.js — todo lo que se mueve en la página.
  *
  *  Las cuentas NO están aquí: están en js/iva.js (window.LogicaIVA).
- *  Este archivo maneja la pantalla (v2, pedido de JX: «solo sacar el IVA»):
+ *  Este archivo maneja la pantalla (v1.0, pedido de JX: «solo sacar el IVA»):
  *  los puntos automáticos mientras se escribe, «Calcular» con la rueda de
- *  carga, el resultado, copiar, el historial, el tema por la hora y los avisos.
+ *  carga, el resultado, copiar, el historial por días y los avisos.
+ *  La página es SIEMPRE CLARA (el modo noche se eliminó en la v1.0).
  *
  *  Módulos (en este orden):
  *   1 Utilidades · 2 Almacén (lo que se guarda en el equipo)
  *   3 Hora de Colombia · 4 Rueda (pantalla de carga ~2,5 s)
  *   5 Campo del valor (puntos automáticos sin mover el cursor)
- *   6 Calcular y mostrar el resultado · 7 Copiar · 8 Historial
- *   9 Tema por la hora · 10 Confirmar y aviso · 11 Arranque
+ *   6 Calcular y mostrar el resultado · 7 Copiar
+ *   8 Historial por días (desplegables) · 9 Confirmar y aviso · 10 Arranque
  * ===================================================================== */
 (function (window, document) {
   'use strict';
@@ -67,6 +68,8 @@
     var f = new Date(ms - OFFSET);
     return DIAS[f.getUTCDay()] + ' ' + f.getUTCDate() + ' ' + MESES[f.getUTCMonth()] + ' ' + f.getUTCFullYear();
   }
+  /** Clave del día en Colombia: «2026-11-26» (para agrupar el historial). */
+  function diaDe(ms) { return new Date(ms - OFFSET).toISOString().slice(0, 10); }
 
   /* ================================================================
    * 4) RUEDA — la pantalla de carga «Trazo de oro» al entrar y al calcular.
@@ -225,12 +228,20 @@
   }
 
   /* ================================================================
-   * 8) HISTORIAL — últimas 24 horas, máximo 30, solo en este equipo.
+   * 8) HISTORIAL POR DÍAS — últimos 7 días, solo en este equipo.
    *    Se guarda uno cada vez que se calcula; si se calcula otra vez el
    *    mismo valor seguido, solo se actualiza la hora de esa línea.
    *    Cada línea: { t: hora (ms), v: valor de la reserva, i: IVA }.
+   *    En pantalla se agrupa por día (hora de Colombia) en desplegables:
+   *    el de HOY abierto y los días anteriores cerrados; cada cabecera dice
+   *    «Hoy · Jueves 26 nov 2026» + cuántos cálculos y el IVA total.
+   *    Si la persona abre o cierra un día, se respeta mientras la página
+   *    esté abierta. A medianoche «Hoy» pasa solo a «Ayer» (se repinta
+   *    cada minuto) y el día nuevo arranca abierto.
    * ================================================================ */
-  var MAX_HISTORIAL = 30, HORAS_HISTORIAL = 24;
+  var DIAS_HISTORIAL = 7, MAX_HISTORIAL = 1000;     // 1000 = tope de seguridad (~40 KB), no se alcanza en 7 días normales
+  var abiertos = {};                                // día → true/false si la persona lo abrió o cerró a mano
+  var FLECHA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   /** Deja solo líneas válidas; el IVA se vuelve a sacar del valor (también sirve para las de la v1). */
   function entradaSana(x) {
     if (!x || typeof x !== 'object') { return null; }
@@ -240,9 +251,10 @@
   }
   var guardado = leer('historial', []);
   var historial = (Array.isArray(guardado) ? guardado : []).map(entradaSana).filter(Boolean);
+  /** Deja solo los días de hoy y los 6 anteriores (días de calendario en Colombia). */
   function podar() {
-    var limite = Date.now() - HORAS_HISTORIAL * 3600 * 1000;
-    historial = historial.filter(function (x) { return x.t >= limite; }).slice(0, MAX_HISTORIAL);
+    var primerDia = diaDe(Date.now() - (DIAS_HISTORIAL - 1) * 86400000);
+    historial = historial.filter(function (x) { return diaDe(x.t) >= primerDia; }).slice(0, MAX_HISTORIAL);
   }
   function registrar(r) {
     var u = historial[0];
@@ -256,13 +268,44 @@
     podar();
     $('#historial-vacio').hidden = historial.length > 0;
     $('#historial-nota').hidden = !historial.length;
-    $('#lista-historial').innerHTML = historial.map(function (x) {
-      return '<li><span class="historial__cobro">$ ' + esc(puntos(x.i)) + ' <small class="historial__meta">IVA ' + esc(IVA.tarifaTexto()) + '</small></span>' +
-        '<span class="historial__valor">Valor de la reserva: $ ' + esc(puntos(x.v)) + '</span>' +
-        '<span class="historial__meta">' + esc(fechaDe(x.t)) + ' · ' + esc(horaDe(x.t)) + '</span></li>';
+    // agrupar por día (el historial ya va del más nuevo al más viejo)
+    var hoy = diaDe(Date.now()), ayer = diaDe(Date.now() - 86400000), grupos = [], porDia = {};
+    historial.forEach(function (x) {
+      var d = diaDe(x.t);
+      if (!porDia[d]) { porDia[d] = { dia: d, lineas: [], total: 0 }; grupos.push(porDia[d]); }
+      porDia[d].lineas.push(x); porDia[d].total += x.i;
+    });
+    $('#lista-historial').innerHTML = grupos.map(function (g) {
+      var nombre = (g.dia === hoy ? 'Hoy · ' : g.dia === ayer ? 'Ayer · ' : '') + fechaDe(g.lineas[0].t);
+      var abierto = Object.prototype.hasOwnProperty.call(abiertos, g.dia) ? abiertos[g.dia] : g.dia === hoy;
+      var n = g.lineas.length;
+      return '<details class="historial-dia" data-dia="' + esc(g.dia) + '"' + (abierto ? ' open' : '') + '>' +
+        '<summary class="historial-dia__cabeza"><span class="historial-dia__texto">' +
+          '<span class="historial-dia__fecha">' + esc(nombre) + '</span>' +
+          '<span class="historial-dia__resumen">' + n + (n === 1 ? ' cálculo' : ' cálculos') + ' · IVA total <strong>$\u00A0' + esc(puntos(g.total)) + '</strong></span>' +
+        '</span><span class="historial-dia__flecha">' + FLECHA + '</span></summary>' +
+        '<ul class="historial">' + g.lineas.map(function (x) {
+          return '<li><span class="historial__cobro">$\u00A0' + esc(puntos(x.i)) + ' <small class="historial__meta">IVA ' + esc(IVA.tarifaTexto()) + '</small></span>' +
+            '<span class="historial__valor">Valor de la reserva: $\u00A0' + esc(puntos(x.v)) + '</span>' +
+            '<span class="historial__meta">' + esc(horaDe(x.t)) + '</span></li>';
+        }).join('') + '</ul></details>';
     }).join('');
   }
   function eventosHistorial() {
+    // cuando la PERSONA abre o cierra un día (clic, toque, Enter o espacio sobre la cabecera):
+    // se recuerda mientras la página esté abierta y se anima suave (solo ese día, solo esa vez).
+    // No se usa el evento «toggle»: también salta al repintar, y la animación se repetiría sola.
+    $('#lista-historial').addEventListener('click', function (e) {
+      var cabeza = e.target.closest ? e.target.closest('summary') : null;
+      if (!cabeza) { return; }
+      var dia = cabeza.parentNode;
+      abiertos[dia.getAttribute('data-dia')] = !dia.open;          // el clic todavía no lo cambió: queda al revés
+      dia.classList.add('historial-dia--animar');
+    });
+    $('#lista-historial').addEventListener('animationend', function (e) {
+      var dia = e.target.closest ? e.target.closest('.historial-dia') : null;
+      if (dia) { dia.classList.remove('historial-dia--animar'); }
+    });
     $('#btn-borrar-historial').addEventListener('click', function () {
       confirmar('¿Borrar todo el historial de este equipo?', 'Borrar').then(function (si) {
         if (!si) { return; }
@@ -272,22 +315,7 @@
   }
 
   /* ================================================================
-   * 9) TEMA POR LA HORA — noche (negro) de 6 p. m. a 6 a. m., sin botón.
-   *    Misma regla que js/tema.js: si cambia, cambiar las dos.
-   * ================================================================ */
-  function temaDeLaHora() {
-    var h = new Date(Date.now() - OFFSET).getUTCHours();
-    return (h >= 18 || h < 6) ? 'oscuro' : 'claro';
-  }
-  function aplicarTema() {
-    var t = temaDeLaHora();
-    if (document.documentElement.getAttribute('data-tema') !== t) { document.documentElement.setAttribute('data-tema', t); }
-    var meta = $('meta[name="theme-color"]');
-    if (meta) { meta.setAttribute('content', t === 'oscuro' ? '#000000' : '#FBF8F1'); }
-  }
-
-  /* ================================================================
-   * 10) CONFIRMAR Y AVISO FLOTANTE
+   * 9) CONFIRMAR Y AVISO FLOTANTE
    * ================================================================ */
   function confirmar(texto, si) {
     return new Promise(function (ok) {
@@ -320,13 +348,20 @@
   }
 
   /* ================================================================
-   * 11) ARRANQUE — la rueda gira completa al entrar, cada vez.
+   * 10) ARRANQUE — la rueda gira completa al entrar, cada vez.
    * ================================================================ */
   function iniciar() {
-    aplicarTema();
-    setInterval(aplicarTema, 60000);
-    // la tarifa sale de js/iva.js (un solo lugar)
-    Array.prototype.forEach.call(document.querySelectorAll('.tarifa'), function (el) { el.textContent = IVA.tarifaTexto(); });
+    // la tarifa sale de js/iva.js (un solo lugar): «19 %» en el resultado y «19%» (junto) en el título
+    Array.prototype.forEach.call(document.querySelectorAll('.tarifa'), function (el) {
+      el.textContent = el.classList.contains('tarifa--junta') ? String(IVA.TARIFA).replace('.', ',') + '%' : IVA.tarifaTexto();
+    });
+    // a medianoche «Hoy» pasa a «Ayer» y se borra lo de hace más de 7 días
+    // (solo se repinta cuando cambia el día, para no mover lo que se está mirando)
+    var diaPintado = diaDe(Date.now());
+    setInterval(function () {
+      var hoy = diaDe(Date.now());
+      if (hoy !== diaPintado) { diaPintado = hoy; pintarHistorial(); }
+    }, 60000);
     campo.value = '';                               // siempre arranca limpio (el navegador a veces recuerda lo último)
     eventosCampo(); eventosBotones(); eventosHistorial();
     alCambiarValor();

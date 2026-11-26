@@ -13,11 +13,11 @@
      le dice a Google que NO la muestre aunque llegue a encontrarla.
      Se publica SOLO la carpeta sitio/ (README.md y CLAUDE.md quedan fuera).
      ===================================================================== -->
-<html lang="es" data-tema="claro">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Calculadora de IVA · Recepción Dorado Plaza Bocagrande</title>
+  <title>Calculadora De IVA Del 19% · Recepción Dorado Plaza Bocagrande</title>
   <!-- privada: que ningún buscador la guarde ni la muestre -->
   <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
   <!-- que el enlace de esta página no viaje a otros sitios -->
@@ -30,8 +30,6 @@
   <link rel="preload" href="css/fuentes/karla-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/cargador-dorado.min.css">
   <link rel="stylesheet" href="css/estilos.css">
-  <!-- tema claro / noche (negro) antes de pintar: evita el destello blanco de noche -->
-  <script src="js/tema.js"></script>
 </head>
 <body>
   <!-- Pantalla de carga «Trazo de oro» (la misma de las otras webs), con fondo de
@@ -45,13 +43,18 @@
 
   <!-- ===========================================================
        ENCABEZADO
-       Qué es: logo de Recepción Bocagrande y el título.
+       Qué es: logo de Recepción Bocagrande, el título y la VERSIÓN.
+       ZONA EDITABLE · VERSIÓN: en cada actualización se cambia la línea
+       .encabezado__version (v1.0 → v1.1 → v1.2…) con la fecha y la hora,
+       y se anota lo mismo en README.md y CLAUDE.md («Versiones»).
+       El «19%» del título lo pone app.js desde js/iva.js (TARIFA).
        Depende de: .encabezado en estilos.css
        =========================================================== -->
   <header class="encabezado">
     <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
          alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
-    <h1 class="encabezado__titulo">Calculadora de IVA</h1>
+    <h1 class="encabezado__titulo">Calculadora De IVA Del <span class="tarifa tarifa--junta">19%</span></h1>
+    <p class="encabezado__version">v1.0 · Actualizada el jueves 26 nov 2026, 10:22&nbsp;a.&nbsp;m.</p>
   </header>
 
   <main id="contenido">
@@ -96,14 +99,16 @@
 
     <!-- ===========================================================
          SECCIÓN: HISTORIAL
-         Qué es: los últimos cálculos (24 horas, máximo 30), solo en este
-         equipo. Se guarda uno cada vez que se toca «Calcular» o Enter.
+         Qué es: los cálculos de los últimos 7 días, solo en este equipo,
+         agrupados POR DÍA en desplegables (<details>): el de hoy abierto,
+         los días anteriores cerrados. Cada día dice cuántos cálculos hubo
+         y el IVA total. Se guarda uno cada vez que se toca «Calcular» o Enter.
          Depende de: «Historial» en app.js
          =========================================================== -->
     <section class="seccion" id="historial" aria-labelledby="historial-titulo">
       <h2 class="seccion__titulo" id="historial-titulo">Historial</h2>
       <p class="nota" id="historial-vacio">Aún no hay cálculos.</p>
-      <ul class="historial" id="lista-historial"></ul>
+      <div class="historial-dias" id="lista-historial"></div>
       <p class="historial__nota" id="historial-nota" hidden>
         <button type="button" class="enlace enlace--peligro" id="btn-borrar-historial">Borrar historial</button></p>
     </section>
@@ -111,14 +116,15 @@
 
   <!-- ===========================================================
        PIE
-       Qué es: crédito de JX Company (formato exacto de JX).
+       Qué es: crédito de JX Enterprise (formato exacto de JX; antes decía
+       «JX Company», cambiado por pedido de JX en la v1.0).
        Depende de: .pie y .footer-dev en estilos.css
        =========================================================== -->
   <footer class="pie">
     <p class="footer-dev">
       <span class="footer-dev-txt">Diseño y desarrollo:</span>
       <span class="footer-dev-jx">JX</span>
-      <span class="footer-dev-co">Company</span>
+      <span class="footer-dev-co">Enterprise</span>
     </p>
   </footer>
 
