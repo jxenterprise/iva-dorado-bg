@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<!-- =====================================================================
+     CALCULADORA DE IVA · RECEPCIÓN · HOTEL DORADO PLAZA BOCAGRANDE
+     index.html — estructura de la página (una sola página).
+
+     Qué es: herramienta interna de recepción para sacar el IVA (19 %)
+     sin calculadora y sin equivocarse:
+       · «Solo IVA»: la reserva ya está pagada → se cobra solo el IVA.
+       · «Alojamiento + IVA»: paga el alojamiento aquí (tipo Booking).
+       · «Colombiano» paga IVA; «Extranjero» no residente, no.
+     Las cuentas están en js/iva.js y todo lo que se mueve en js/app.js.
+
+     PRIVADA A PROPÓSITO: sin SEO, sin vista previa al compartir y sin
+     robots.txt. Solo se entra con el enlace. La etiqueta «robots noindex»
+     le dice a Google que NO la muestre aunque llegue a encontrarla.
+     Se publica SOLO la carpeta sitio/ (README.md y CLAUDE.md quedan fuera).
+     ===================================================================== -->
+<html lang="es" data-tema="claro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calculadora de IVA · Recepción Dorado Plaza Bocagrande</title>
+  <!-- privada: que ningún buscador la guarde ni la muestre -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+  <!-- que el enlace de esta página no viaje a otros sitios -->
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#FBF8F1">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" href="img/favicon-dorado-plaza.svg" type="image/svg+xml">
+  <link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="preload" href="css/fuentes/karla-regular-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/cargador-dorado.min.css">
+  <link rel="stylesheet" href="css/estilos.css">
+  <!-- tema claro / noche (negro) antes de pintar: evita el destello blanco de noche -->
+  <script src="js/tema.js"></script>
+</head>
+<body>
+  <!-- Pantalla de carga «Trazo de oro» (la misma de las otras webs), con fondo de
+       vidrio. Sale al abrir la página la PRIMERA vez de la sesión (sin data-inicio
+       «siempre»); el cálculo es al instante, sin esperas. -->
+  <script src="js/cargador-dorado.min.js" data-fondo="vidrio" data-auto="inicio" data-minimo="1500"
+          data-etiqueta="Calculadora de IVA"
+          data-mensajes="Preparando la calculadora…|Un momento…"></script>
+
+  <a class="saltar" href="#valor">Ir al valor de la reserva</a>
+
+  <!-- ===========================================================
+       ENCABEZADO
+       Qué es: logo de Recepción Bocagrande, título y botón de tema.
+       Depende de: .encabezado en estilos.css; «Tema» en app.js
+       =========================================================== -->
+  <header class="encabezado">
+    <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
+         alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
+    <h1 class="encabezado__titulo">Calculadora de IVA</h1>
+    <p class="encabezado__sub"><span class="tarifa">19&nbsp;%</span> para huéspedes colombianos&nbsp;· Recepción Bocagrande</p>
+    <div class="ajustes-rapidos">
+      <button type="button" class="boton-mini" id="btn-tema" aria-label="Cambiar tema">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span id="btn-tema-texto">Tema: automático</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===========================================================
+         SECCIÓN: CALCULAR
+         Qué es: los 2 botones del caso (Solo IVA / Alojamiento + IVA),
+         el tipo de huésped, el valor (con puntos automáticos) y el
+         resultado con los botones de copiar.
+         Depende de: js/iva.js (cuentas) y «Calcular» en app.js
+         =========================================================== -->
+    <section class="seccion" id="calcular" aria-labelledby="calcular-titulo">
+      <h2 class="seccion__titulo" id="calcular-titulo">Calcula el IVA</h2>
+      <div class="tarjeta calculadora">
+
+        <fieldset class="opciones">
+          <legend class="opciones__titulo">¿Qué vas a cobrar?</legend>
+          <div class="opciones__botones">
+            <input class="solo-lector" type="radio" name="modo" id="modo-iva" value="iva" checked>
+            <label class="opcion" for="modo-iva">
+              <span class="opcion__nombre">Solo IVA</span>
+              <span class="opcion__nota">La reserva ya está pagada</span>
+            </label>
+            <input class="solo-lector" type="radio" name="modo" id="modo-alojamiento" value="alojamiento">
+            <label class="opcion" for="modo-alojamiento">
+              <span class="opcion__nombre">Alojamiento + IVA</span>
+              <span class="opcion__nota">Paga aquí (tipo Booking)</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="opciones">
+          <legend class="opciones__titulo">Huésped</legend>
+          <div class="opciones__botones">
+            <input class="solo-lector" type="radio" name="huesped" id="huesped-colombiano" value="colombiano" checked>
+            <label class="opcion" for="huesped-colombiano">
+              <span class="opcion__nombre">Colombiano</span>
+              <span class="opcion__nota">o extranjero residente</span>
+            </label>
+            <input class="solo-lector" type="radio" name="huesped" id="huesped-extranjero" value="extranjero">
+            <label class="opcion" for="huesped-extranjero">
+              <span class="opcion__nombre">Extranjero</span>
+              <span class="opcion__nota">no residente: sin IVA</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="campo valor">
+          <label class="campo__etiqueta" for="valor" id="valor-etiqueta">Valor de la reserva</label>
+          <div class="valor__caja">
+            <span class="valor__signo" aria-hidden="true">$</span>
+            <input type="text" id="valor" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="done"
+                   placeholder="0" aria-describedby="valor-ayuda valor-aviso">
+            <button type="button" class="valor__borrar" id="btn-borrar" aria-label="Borrar el valor" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <p class="nota valor__ayuda" id="valor-ayuda">El valor total de la reserva, sin IVA. Los puntos se ponen solos.</p>
+          <p class="valor__aviso" id="valor-aviso" hidden></p>
+        </div>
+
+        <div class="resultado" id="resultado" data-estado="vacio">
+          <p class="resultado__etiqueta" id="res-etiqueta">IVA a cobrar (19 %)</p>
+          <p class="resultado__monto"><span class="resultado__signo">$</span><span id="res-monto">0</span></p>
+          <p class="resultado__detalle" id="res-detalle">Escribe el valor de la reserva.</p>
+          <p class="resultado__exacto" id="res-exacto" hidden></p>
+          <div class="resultado__botones">
+            <button type="button" class="boton boton--primario" id="btn-copiar" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span id="btn-copiar-texto">Copiar</span>
+            </button>
+            <button type="button" class="boton boton--secundario" id="btn-copiar-sin" aria-label="Copiar sin puntos" disabled>Sin puntos</button>
+          </div>
+        </div>
+        <!-- lo que oye un lector de pantalla (se actualiza cuando se deja de escribir) -->
+        <p class="solo-lector" id="res-lector" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SECCIÓN: HISTORIAL DEL TURNO
+         Qué es: los últimos cálculos (24 horas, máximo 30), solo en este
+         equipo. Se guardan solos cuando el valor se queda quieto 2,5 s, y
+         quedan confirmados al copiar o al dar Enter.
+         Depende de: «Historial» en app.js
+         =========================================================== -->
+    <section class="seccion" id="historial" aria-labelledby="historial-titulo">
+      <h2 class="seccion__titulo" id="historial-titulo">Historial del turno</h2>
+      <p class="nota" id="historial-vacio">Todavía no hay cálculos. Se guardan solos al copiar el resultado, al dar Enter o al terminar de escribir el valor.</p>
+      <ul class="historial" id="lista-historial"></ul>
+      <p class="nota historial__nota" id="historial-nota" hidden><span id="historial-nota-texto">Se guardan los cálculos de las últimas 24 horas, solo en este equipo.</span>
+        <button type="button" class="enlace enlace--peligro" id="btn-borrar-historial">Borrar historial</button></p>
+    </section>
+
+    <!-- ===========================================================
+         SECCIÓN: A QUIÉN SE LE COBRA
+         Qué es: la guía corta (respuesta de JX: «Dame lo mejor»).
+         La tarifa la pone app.js desde js/iva.js (un solo lugar).
+         =========================================================== -->
+    <section class="seccion" id="guia" aria-labelledby="guia-titulo">
+      <h2 class="seccion__titulo" id="guia-titulo">A quién se le cobra</h2>
+      <ul class="tarjeta guia">
+        <li class="guia__item guia__item--si"><strong>Colombianos</strong> y <strong>extranjeros residentes</strong> en Colombia: se cobra el IVA del <span class="tarifa">19&nbsp;%</span>.</li>
+        <li class="guia__item guia__item--no"><strong>Extranjeros no residentes</strong> (turistas): están exentos si cumplen los requisitos de la DIAN. Si no los cumplen, se cobra como a un colombiano.</li>
+        <li class="guia__item guia__item--ojo">Si la reserva ya está pagada, se cobra <strong>solo el IVA</strong>. Si paga el alojamiento aquí (tipo Booking), se cobra <strong>alojamiento + IVA</strong>.</li>
+        <li class="guia__item guia__item--ojo">Si el IVA trae centavos, se cobra el <strong>siguiente peso</strong> (237.994,19 → 237.995). Ante la duda, pregunta a tu jefe de turno antes de cobrar.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- ===========================================================
+       PIE
+       Qué es: notas + crédito de JX Company (formato exacto de JX).
+       Depende de: .pie y .footer-dev en estilos.css
+       =========================================================== -->
+  <footer class="pie">
+    <p class="pie__nota">Herramienta interna de recepción. Las cuentas se hacen en tu equipo; no se envía nada a internet.</p>
+    <p class="pie__nota">Tarifa vigente: <span class="tarifa">19&nbsp;%</span> de IVA (Colombia).</p>
+    <p class="footer-dev">
+      <span class="footer-dev-txt">Diseño y desarrollo:</span>
+      <span class="footer-dev-jx">JX</span>
+      <span class="footer-dev-co">Company</span>
+    </p>
+  </footer>
+
+  <!-- DIÁLOGO: CONFIRMAR (reemplaza al confirm() del navegador) -->
+  <dialog class="dialogo" id="dlg-confirmar" aria-labelledby="conf-texto">
+    <div class="dialogo__caja">
+      <p class="dialogo__texto" id="conf-texto"></p>
+      <div class="dialogo__botones">
+        <button type="button" class="boton boton--primario" id="conf-si">Sí</button>
+        <button type="button" class="boton boton--secundario" id="conf-no">Cancelar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Aviso flotante («Copiado», «Máximo 12 cifras», etc.) -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/iva.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

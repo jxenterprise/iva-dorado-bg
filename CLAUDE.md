@@ -1,0 +1,135 @@
+# CLAUDE.md · Calculadora de IVA · Recepción · Hotel Dorado Plaza Bocagrande
+
+Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.**
+
+## De qué trata
+
+- **Qué es:** herramienta interna de una sola página (HTML + CSS + JS, sin servidor ni librerías) para que recepción saque el **IVA del 19 %** sin calculadora y sin equivocarse. Pedido de JX: «si lo hacemos mal nos toca pagar a nosotros el restante». Se escribe el valor (los puntos de miles se ponen solos: `1.252.600`) y la web da lo que hay que cobrar.
+- **Para quién:** recepción del Hotel Dorado Plaza **Bocagrande** (Cartagena). JX («Bro jx») y sus compañeros.
+- **Los casos (palabras de JX):**
+  - **Solo IVA** (el normal): la reserva ya está pagada; al huésped **colombiano** se le cobra **solo el IVA**, «nada más» (no se suma el valor). Ej.: 1.425.000 × 19 % = **270.750**.
+  - **Alojamiento + IVA**: cuando el huésped paga el alojamiento en el hotel (tipo **Booking**): colombiano = alojamiento + IVA (1.425.000 + 270.750 = **1.695.750**); **extranjero = solo el alojamiento** (1.425.000).
+  - **Extranjero no residente**: no paga IVA (Solo IVA → **$ 0**).
+- **Centavos (JX):** si el IVA trae centavos se cobra el **siguiente peso**: 237.994,19 → **237.995** (redondeo hacia arriba, para nunca cobrar de menos).
+- **Crédito:** `Diseño y desarrollo: JX Company` en el pie de la web, con el formato exacto (`.footer-dev`), igual que en el Listado de reservas. Nunca «JX Studio».
+- **Proyectos hermanos:** Listado de reservas DP (misma sede, mismo diseño, misma privacidad; de ahí se copiaron logo, favicons, Karla y pantalla de carga), Manual de turnos y Web Check-in.
+- **Dónde se publica:** Cloudflare Pages, proyecto `iva-dp-bg` → `https://iva-dp-bg.pages.dev` {POR CONFIRMAR: la dirección exacta la asigna Cloudflare si el nombre está ocupado}. Se sube **solo la carpeta `sitio/`**.
+
+## Reglas de trabajo con JX
+
+- Tratarlo como **«Bro jx»**, en español informal.
+- **Preguntar antes de construir** cualquier cosa nueva: todas las preguntas en una tanda, que se puedan seleccionar (AskUserQuestion), cada una con opciones, la recomendación de Claude («Dame lo mejor») y texto libre. Ante cualquier duda o cosa rara: preguntar, nunca improvisar.
+- **Nunca inventar datos.** Lo que falte va `{POR CONFIRMAR}` y se lista aquí y en el README.
+- Validar los datos con fuentes web actuales antes de afirmarlos (sobre todo lo tributario: la tarifa y la exención).
+- **Privacidad (regla de JX para sus herramientas internas):** `meta robots noindex, nofollow, noarchive, nosnippet, noimageindex` + `meta referrer no-referrer`; **sin** `robots.txt`, `sitemap.xml`, `llms.txt`, Open Graph, `description`, `canonical`, JSON-LD, `_headers`, `404.html`, páginas legales ni banner de cookies (no hay cookies ni analítica).
+- **Archivos:** solo html, css, js, img + `README.md` + `CLAUDE.md`. Los documentos van **fuera** de `sitio/`. Las pruebas no se entregan.
+- Las cuentas se hacen solo en el navegador; **nada se envía a internet**.
+- Nombres de entregables descriptivos con guion bajo. Usa la marca de una organización real (su empleador): se entrega **como archivo** (ZIP), no se publica como Artifact.
+- Si el proxy devuelve 403: no reintentar ni rodearlo; reportar el host bloqueado.
+
+## 🖼️ REGLA DE IMÁGENES — SIEMPRE WebP
+Todas las imágenes de este proyecto van en **WebP**, sin excepción. Cualquier foto nueva que JX entregue (JPG, PNG, HEIC, capturas, lo que sea) se **convierte a WebP de inmediato** antes de meterla al proyecto, conservando resolución y calidad originales, y se guarda en `img/`. Nunca dejar JPG/PNG en el proyecto ni entregar copias de respaldo en otros formatos.
+**Única excepción técnica**: `favicon` (`.ico`/`.png`/`.svg`) y `apple-touch-icon.png`, porque ningún navegador soporta favicons en WebP.
+
+> En este proyecto `img/` es `sitio/img/`. Hoy: `logo-dorado-plaza-recepcion-bocagrande.webp` (1200×878, transparente) + `favicon-dorado-plaza.svg`, `favicon-32.png`, `apple-touch-icon.png` (180×180).
+
+## 🎨 REGLA DE DISEÑO — TODO LO NUEVO USA ESTE MISMO DISEÑO
+Cualquier sección, componente, botón o página que se agregue a futuro debe usar **exactamente** el diseño de esta web: mismos colores, mismas tipografías, mismos tamaños, radios, sombras y espaciados, y los mismos patrones de componente que ya existen. **Nunca un diseño distinto.** Si algo no alcanza con lo que hay, preguntarle a JX antes de inventar.
+
+**Ficha de diseño de este proyecto** (`sitio/css/estilos.css`; **los colores solo salen de variables**, así el modo noche funciona solo):
+- **Claro** (`:root`, el mismo del Listado y del check-in): `--fondo #FBF8F1` · `--fondo-2 #F6EFE1` · `--fondo-borde #F1E9D8` (degradado con grano) · `--superficie #FFFDF8` · `--superficie-2 #FBF6EA` (caja del resultado) · `--campo #FFFFFF` · `--linea #EFE4CD` · `--linea-2 #DCC9A3` · `--oro #D9B266` · `--oro-claro #EFCB80` · `--oro-palido #F8EDD3` · `--bronce #A87B3F` (el monto) · `--texto #6B5228` · `--texto-fuerte #3E2E14` · `--texto-suave #7F6435` · `--tinta #2E2414` · `--error #B03A2E` · `--s-verde #2F9E5B` · `--s-gris #B4A281` · botón dorado `--boton-oro` (degradado #F4D690 → #EFCB80 → #D9B266, borde #C99C57, letra `--texto-en-oro #3E2E14`).
+- **Modo noche = NEGRO DE VERDAD** (`html[data-tema="oscuro"]`, pedido literal de JX: «quiero que sea un color negro oscuro de verdad, no como el que venimos trabajando»): `--fondo #000000` (liso, sin degradado ni grano) · `--superficie #0D0D0D` · `--superficie-2 #141414` · `--campo #050505` · `--linea #232323` · `--linea-2 #3A3A3A` · `--oro #D9B266` · `--oro-palido rgba(217,178,102,.13)` · `--bronce #E2BE72` (el monto) · `--texto #D4D4D4` · `--texto-fuerte #FFFFFF` · `--texto-suave #A3A3A3` · `--tinta #FFFFFF` · `--error #FF8A7A` · `--s-verde #46C27A` · `theme-color #000000`. Grises **neutros** (nada café) + el dorado de la marca. La pantalla de carga también va en negro (sección 13). **No usar este negro en las otras webs sin que JX lo pida.**
+- **Tipografías:** sistema (`--sistema`) para todo; **Karla** («Karla Dorado», woff2 propio) solo en los títulos de sección en mayúsculas con espaciado `.2em` y líneas doradas.
+- **Tamaños:** cuerpo 16 px · campo del valor 30 px negrita (26 px ≤ 380) · monto del resultado `clamp(40px, 12.5vw, 60px)` 800 · nombre de cada opción 16.5 px 750 · notas 12.5–14 px · h1 `clamp(23px, 6.4vw, 30px)`.
+- **Radios:** tarjetas 18 px · campo 14 px · opciones y botones 14 px · resultado 16 px · diálogo 20 px · píldoras 999 px. **Sombras:** `--sombra` (en noche, ninguna) y `--sombra-boton`.
+- **Espaciados:** márgenes 16 px (12 px ≤ 380) · tarjetas 16 px (20 px desde 520) · ancho máximo 640 px (680 px ≥ 1440).
+- **Patrones de componente:** `.opciones` + `.opcion` (radios de verdad pintados como 2 botones grandes; el escogido en dorado) · `.valor__caja` (campo grande con «$» y la ✕ de borrar) · `.resultado` (etiqueta en mayúsculas, monto grande, detalle de la cuenta, «IVA exacto» cuando hubo redondeo, botones Copiar y Sin puntos; `data-estado` vacio/cero/listo; brillo dorado al cambiar de botón) · `.historial` · `.guia` (puntos verde / aro gris / dorado) · `.boton--primario/--secundario/--chico` · `.boton-mini` (tema) · `.enlace--peligro` · `<dialog class="dialogo">` · `.aviso` flotante · pantalla de carga «Trazo de oro» v2.1 (`data-fondo="vidrio"`).
+- **Modo de diseño usado:** 2 — identidad Dorado Plaza (la misma de las otras webs de recepción), con el modo noche negro que pidió JX.
+
+## Las respuestas de JX y las decisiones (y por qué)
+
+| Decisión | Motivo |
+|---|---|
+| 2 botones: **Solo IVA** (arranca aquí) / **Alojamiento + IVA**; y **Colombiano** / **Extranjero** | JX explicó los dos casos y pidió «2 botones o 2 opciones… dame lo mejor». |
+| Al abrir siempre arranca en Solo IVA + Colombiano y con el campo vacío (no se guarda el último botón) | Que nadie herede el ajuste del turno anterior y cobre mal. |
+| Solo IVA + Extranjero → $ 0 y no deja copiar; Alojamiento + IVA + Extranjero → solo el alojamiento | Regla de JX: «si son extranjeros solo el precio del alojamiento». |
+| Redondeo: centavos → **siguiente peso** (hacia arriba) y debajo «IVA exacto: 237.994,19 → se cobra 237.995» | Respuesta de JX (237.994,19 → 237.995): nunca cobrar de menos. Se muestra el exacto para que nadie dude. |
+| Cuentas con **números enteros** (valor × 1900, en diezmilésimas de peso), no con decimales | Exactas por construcción, hasta 999.999.999.999. Comparadas con una referencia exacta (BigInt) en 210.001 valores. |
+| Tarifa en **un solo lugar** (`js/iva.js → TARIFA = 19`); la página la toma de ahí (`.tarifa`) | La tarifa vigente es 19 %, pero hay un proyecto de ley en el Congreso (Ley de Rescate Económico, radicado en nov-2026) que toca el IVA del turismo. |
+| Puntos de miles **mientras se escribe**, sin que salte el cursor; borrar sobre un punto borra la cifra de al lado; pegar acepta «$ 1.425.000», «1,252,600.50»… (los centavos pegados se quitan y se avisa); máximo 12 cifras | Pedido de JX («que se colocaran los puntos automáticamente»). Teclado de números en el celular (`inputmode="numeric"`). |
+| Copiar con puntos (`270.750`) y **Sin puntos** (`270750`) | «Dame lo mejor» + «Copiar con un toque»: para WhatsApp y para sistemas que no aceptan puntos. |
+| Historial del turno: 24 h, máx. 30, solo en el equipo. Se guarda **solo** cuando el valor se queda quieto 2,5 s (o al salir de la página); si se sigue escribiendo o se cambia de botón con el mismo valor en menos de 90 s, se actualiza esa línea; **copiar o Enter** lo confirman | «Dame lo mejor»: que quede registro sin llenarlo de pedacitos. |
+| Guía corta «A quién se le cobra» (colombianos y extranjeros residentes sí; no residentes exentos si cumplen requisitos de la DIAN; ante la duda, el jefe de turno) | JX: «Dame lo mejor». No se listan requisitos que no estén confirmados por el hotel. |
+| Modo noche automático 6 p. m.–6 a. m. + manual, en **negro puro** | Extras de JX (y su pedido del negro de verdad). |
+| Pantalla de carga solo la **primera vez de la sesión**; el cálculo es al instante | JX: «Dame lo mejor». No hace esperar en recepción. |
+| Web aparte para Recepción Bocagrande, privada, en Cloudflare | JX: «Dame lo mejor». |
+| ES5 (sin flechas, `let/const` ni `?.`) | Funciona en los computadores viejos de recepción. |
+
+## 🗂️ ÍNDICE DE ZONAS EDITABLES
+
+| Zona (archivo → lugar) | Qué contiene | Se repite en |
+|---|---|---|
+| `js/iva.js → TARIFA` | % de IVA (hoy 19; admite hasta 2 decimales) | la página lo pinta sola en todo `.tarifa` y en las etiquetas; los textos fijos de ejemplo («237.994,19 → 237.995») de la guía en `index.html` |
+| `js/iva.js → MAX_DIGITOS` | máximo de cifras del valor (12) | mensajes «Máximo 12 cifras» (los arma app.js) |
+| `js/app.js → TEXTOS_CAMPO` | etiqueta y ayuda del campo en cada caso | — |
+| `js/app.js → pintar()` | textos del resultado (etiquetas, detalle, «IVA exacto») | `#res-etiqueta` inicial en `index.html` |
+| `js/app.js → MAX_HISTORIAL (30)`, `HORAS_HISTORIAL (24)`, `ESPERA_GUARDADO (2500 ms)`, `VENTANA_MISMO (90 s)` | reglas del historial | `#historial-vacio` en `index.html`; texto de `#historial-nota-texto` (lo pone app.js) |
+| `index.html` | ENCABEZADO (logo, h1, subtítulo, `#btn-tema`) · CALCULAR (`input[name=modo]`: `#modo-iva`, `#modo-alojamiento`; `input[name=huesped]`: `#huesped-colombiano`, `#huesped-extranjero`; `#valor`, `#btn-borrar`, `#valor-ayuda`, `#valor-aviso`; `#resultado`: `#res-etiqueta`, `#res-monto`, `#res-detalle`, `#res-exacto`, `#btn-copiar`, `#btn-copiar-sin`; `#res-lector`) · HISTORIAL (`#lista-historial`, `#historial-nota`, `#btn-borrar-historial`) · GUÍA (`.guia`) · PIE (notas + crédito exacto) · `#dlg-confirmar` · `#aviso`. Cada bloque tiene su comentario «Qué es / Depende de». | — |
+
+**Datos que se repiten en el código:** el modo noche automático (18:00–6:00) está en `js/tema.js` **y** en `app.js → temaEfectivo()`; `theme-color` (#FBF8F1 / #000000) en `index.html`, `tema.js` y `app.js → aplicarTema()`; el prefijo `iva-dp-bg:` en `tema.js` y `app.js`. Si cambia uno, cambiar todos.
+
+## 🧭 MAPA DEL CÓDIGO
+
+### `sitio/index.html`
+Una sola página; en el `<head>`: privacidad (robots/referrer), íconos, `preload` de Karla, `cargador-dorado.min.css`, `estilos.css` y `tema.js` (síncrono). Primer elemento del `<body>`: el cargador con `data-fondo="vidrio" data-auto="inicio" data-minimo="1500" data-etiqueta="Calculadora de IVA"` (**sin** `data-inicio="siempre"`: sale la primera vez de la sesión). Al final, con `defer`: `iva.js` y `app.js`.
+
+### `sitio/css/estilos.css` (15 secciones, índice al inicio)
+1 variables y temas (claro marfil / noche negro) · 2 base · 3 encabezado · 4 secciones y tarjetas · 5 campo del valor · 6 botones · 7 opciones (los 2 botones del caso y del huésped) · 8 resultado · 9 historial · 10 guía · 11 pie y crédito JX (formato exacto) · 12 diálogo y aviso · 13 pantalla de carga en negro · 14 pantallas (520, 1000, 1440; ≤ 380: botones del resultado uno debajo del otro) · 15 accesibilidad (hover, movimiento reducido, `forced-colors`).
+
+### `sitio/js/tema.js`
+Lee `iva-dp-bg:ajustes.tema` y pone `data-tema` + `theme-color` antes de pintar (sin destello blanco de noche).
+
+### `sitio/js/iva.js` → `window.LogicaIVA` (también `module.exports` para probar en Node)
+1 tarifa y límites (zona editable; `TARIFA_BP = 1900`) · 2 formato (`conPuntos`, `tarifaTexto` con espacio que no se parte) · 3 `leer(texto)` → `{ digitos, pesos, centavos, recortado }` (punto = miles; coma o punto + 1–2 cifras al final = centavos que se quitan) · 4 `reformatear(crudo, cursor)` → `{ texto, cursor, digitos, recortado }` (los puntos mientras se escribe, sin mover el cursor; ceros a la izquierda fuera) · 5 `calcular(valor, modo, huesped)` → `{ valor, modo, huesped, tarifa, exento, iva, ivaCalculado, exacto: {pesos, centavos, resto}, redondeado, cobrar }` y `textoExacto(r)` («237.994,19»).
+
+### `sitio/js/app.js` (un IIFE, 11 módulos en orden)
+1. **Utilidades:** `$`, `esc`, `puntos`.
+2. **Almacén:** `leer`/`guardar` con prefijo `iva-dp-bg:` y respaldo en memoria; `almacenOk`.
+3. **Hora de Colombia:** `horaDe` («8:42 p. m.»), `diaDe`, `diaTexto` («hoy», «ayer», «lun 16 nov»).
+4. **Estado:** `ajustes {tema}`, `modo`, `huesped` (no se guardan), `actual`, `historial` (saneado con `entradaSana`).
+5. **Campo del valor:** `aplicar` (usa `reformatear`), `beforeinput` (bloquea letras y comas, máx. 12 cifras, borrar sobre el punto), `input`, `paste` (usa `leer`), Enter (confirma en el historial), Escape y la ✕ (borran).
+6. **Calcular y pintar:** `calcular`, `pintar` (los 4 casos + vacío), `programarLector` (lector de pantalla, 0,9 s después de dejar de escribir), `brillar`, `eventosOpciones`.
+7. **Copiar:** `copiar` (Clipboard API y respaldo con `execCommand`), botones Copiar / Sin puntos y el «Copiar» de cada línea del historial.
+8. **Historial:** `programarRegistro` (2,5 s), `relacionados`, `registrar(confirmado)`, `podar` (24 h, 30), `pintarHistorial`, borrar todo (con confirmación), guardar al salir de la página (`visibilitychange`).
+9. **Tema:** `temaEfectivo`, `aplicarTema`, botón automático → claro → noche.
+10. **Confirmar y aviso:** `confirmar()` con `<dialog>`, `aviso()` flotante.
+11. **Arranque:** `iniciar()` → tarifa en los `.tarifa`, botones y campo en su estado inicial, eventos, y `DoradoLoader.seguir([document.fonts.ready])`.
+
+**Claves de `localStorage`:** `iva-dp-bg:ajustes` (tema) e `iva-dp-bg:historial`. La pantalla de carga usa `sessionStorage` (`dorado-loader:*`).
+
+### Pantalla de carga y logo
+Copiados tal cual del Listado de reservas DP (`cargador-dorado(.min).js/.css`, logo WebP, favicons, Karla + licencia OFL). API usada: `DoradoLoader.seguir([promesas], {mensaje})`, `estaVisible()`.
+
+### Pruebas hechas (2026-11-26, Node + Chromium/Playwright, servidor local sobre `sitio/`)
+- **Cuentas (Node, 40 comprobaciones):** los ejemplos de JX (1.425.000 → 270.750; 1.252.600 → 237.994; 1.252.601 → 237.994,19 → 237.995), los 4 casos, 0 y 1 peso, el máximo (999.999.999.999), **210.001 valores comparados con una referencia exacta (BigInt): 0 diferencias**; leer 14 formatos pegados; 13 casos de puntos + cursor.
+- **Página (51 comprobaciones, 0 fallos):** carga al abrir; arranque en Solo IVA + Colombiano; puntos al escribir; cursor al escribir en medio; Retroceso y Suprimir sobre el punto; letras y comas bloqueadas; ceros a la izquierda; 12 cifras; pegar 3 formatos; los 4 casos; flechas del teclado; Copiar / Sin puntos (portapapeles real); historial (copiar, automático a 2,5 s, misma línea al seguir escribiendo o cambiar de botón, Enter, recargar, copiar desde una línea, cancelar, borrar); ✕ y Escape; tema (noche = `rgb(0, 0, 0)` y `theme-color #000000`); almacenamiento bloqueado; celular 360 × 740 táctil (botones ≥ 44 px, teclado numérico, sin scroll de lado); 0 errores de consola.
+- **Accesibilidad (axe-core 4.10, WCAG 2.2 AA + buenas prácticas):** 0 problemas en claro y noche (vacía, con valor, alojamiento + extranjero, $ 0, diálogo). **HTML (html-validate 8):** sin errores.
+- **Anchos 300, 320, 360, 390, 414, 768, 1024, 1280 y 1920 px:** sin scroll de lado y el monto más grande ($ 1.189.999.999.999) cabe.
+- Los scripts de prueba no se entregan (regla de archivos de JX).
+
+### Auditoría de 24 puntos (skill de JX) — herramienta interna privada
+✅ 2 HTML real · ✅ 4 `<title>` real · ✅ 5 un solo HTML · ✅ 9–10 un `<h1>` · ✅ 14 favicon + apple-touch-icon + theme-color · ✅ 16 `lang="es"`, charset, viewport · ✅ 17 `alt` en el logo · ✅ 18 sin `.map`, `.env` ni carpetas de build · ✅ 19 cero errores y advertencias en consola · ✅ 20 sin frameworks, WebP, `fetchpriority` en el logo, `defer`, letra local · ✅ 23 sin panel (opción c): zonas editables documentadas · ✅ 24 código sin minificar (el cargador trae su versión legible), propiedad en el README.
+➖ No aplican por la regla de privacidad de JX: 1 dominio propio, 3 `404.html`, 6 description, 7 Open Graph, 8 JSON-LD, 11 canonical, 12 `llms.txt`, 13 `robots.txt`, 15 sitemap, 21 páginas legales y cookies (no hay cookies, analítica ni datos que salgan del equipo), 22 Google Analytics.
+
+## `{POR CONFIRMAR}` pendientes
+
+1. **Dirección final en Cloudflare** (`iva-dp-bg.pages.dev` si el nombre está libre).
+2. **Qué revisa el hotel para dejar exento a un extranjero** (documentos y pasos). La página solo dice «si cumplen los requisitos de la DIAN» y «ante la duda, pregunta a tu jefe de turno».
+3. **Si el sistema del hotel (o el datáfono) acepta los puntos** al pegar: por eso hay «Copiar» y «Sin puntos».
+4. **Tarifa:** 19 % vigente a nov-2026. Seguir el proyecto de Ley de Rescate Económico (radicado en nov-2026): si cambia algo del IVA del alojamiento o de la exención de no residentes, cambiar `TARIFA` en `js/iva.js` y la guía en `index.html`.
+
+## Fuentes
+Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/estatutotributario/468-2/ · Exención a no residentes (ET art. 481 lit. d) reglamentada por el Decreto 297 de 2016: https://normograma.dian.gov.co/dian/compilacion/docs/decreto_0297_2016.htm · DIAN Oficio 4716 de 2024: https://normograma.dian.gov.co/dian/compilacion/docs/oficio_dian_4716_2024.htm · Proyecto de Ley de Rescate Económico (INCP, nov-2026): https://incp.org.co/publicaciones/infoincp-publicaciones/impuestos/2026/11/gobierno-nacional-radico-en-el-congreso-proyecto-de-ley-de-rescate-economico/ · Turismo y la Ley de Rescate (Valora Analitik): https://www.valoraanalitik.com/?p=621464 · Cloudflare Pages · Direct Upload: https://developers.cloudflare.com/pages/get-started/direct-upload/ · Google · noindex: https://developers.google.com/search/docs/crawling-indexing/block-indexing
+
+## Historial
+- **2026-11-26 · v1.** Preguntas a JX y respuestas (2 casos con 2 botones, colombiano/extranjero, centavos al siguiente peso, copiar, historial, guía, modo noche negro, web aparte, carga la primera vez). Construida y probada completa.
