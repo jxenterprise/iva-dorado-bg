@@ -13,7 +13,7 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - **Centavos (JX):** si el IVA trae centavos se cobra el **siguiente peso**: 237.994,19 → **237.995** (redondeo hacia arriba, para nunca cobrar de menos).
 - **Crédito:** `Diseño y desarrollo: JX Company` en el pie de la web, con el formato exacto (`.footer-dev`), igual que en el Listado de reservas. Nunca «JX Studio».
 - **Proyectos hermanos:** Listado de reservas DP (misma sede, mismo diseño, misma privacidad; de ahí se copiaron logo, favicons, Karla y pantalla de carga), Manual de turnos y Web Check-in.
-- **Dónde se publica:** Cloudflare Pages, proyecto `iva-dp-bg` → `https://iva-dp-bg.pages.dev` {POR CONFIRMAR: la dirección exacta la asigna Cloudflare si el nombre está ocupado}. Se sube **solo la carpeta `sitio/`**.
+- **Dónde se publica:** Cloudflare Pages, proyecto **`calculador-iva-dorado-bg`** → **https://calculador-iva-dorado-bg.pages.dev/** (confirmada por JX el 2026-11-26). Se sube **solo la carpeta `sitio/`**. Antes estuvo en `https://visualizador-iva-dorado-bg.pages.dev/`. Cloudflare no deja renombrar un `*.pages.dev`, así que para cambiar el nombre se creó un proyecto nuevo. El plan inicial de llamarla `iva-dp-bg` nunca se usó.
 
 ## Reglas de trabajo con JX
 
@@ -123,7 +123,7 @@ Copiados tal cual del Listado de reservas DP (`cargador-dorado(.min).js/.css`, l
 
 ## `{POR CONFIRMAR}` pendientes
 
-1. **Dirección final en Cloudflare** (`iva-dp-bg.pages.dev` si el nombre está libre).
+1. ~~**Dirección final en Cloudflare**~~ ✅ **Resuelto el 2026-11-26:** `https://calculador-iva-dorado-bg.pages.dev/`.
 2. **Qué revisa el hotel para dejar exento a un extranjero** (documentos y pasos). La página solo dice «si cumplen los requisitos de la DIAN» y «ante la duda, pregunta a tu jefe de turno».
 3. **Si el sistema del hotel (o el datáfono) acepta los puntos** al pegar: por eso hay «Copiar» y «Sin puntos».
 4. **Tarifa:** 19 % vigente a nov-2026. Seguir el proyecto de Ley de Rescate Económico (radicado en nov-2026): si cambia algo del IVA del alojamiento o de la exención de no residentes, cambiar `TARIFA` en `js/iva.js` y la guía en `index.html`.
@@ -133,3 +133,4 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 
 ## Historial
 - **2026-11-26 · v1.** Preguntas a JX y respuestas (2 casos con 2 botones, colombiano/extranjero, centavos al siguiente peso, copiar, historial, guía, modo noche negro, web aparte, carga la primera vez). Construida y probada completa.
+- **2026-11-26 · Cambio de dirección.** Se revisó la versión publicada y era idéntica a `sitio/`: las cuentas dieron exactas y no hubo errores. Como Cloudflare no deja renombrar un `*.pages.dev`, JX creó el proyecto nuevo `calculador-iva-dorado-bg`. Se comprobó que los 12 archivos publicados son idénticos a `sitio/` y que `README.md` y `CLAUDE.md` no quedaron expuestos. El historial y el tema de cada equipo se guardan por dirección, así que en la nueva arrancan vacíos.

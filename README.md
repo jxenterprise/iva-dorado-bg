@@ -113,7 +113,7 @@ Calculadora_IVA_Recepcion_Dorado_Plaza_Bocagrande/
 
 1. Entra a [dash.cloudflare.com](https://dash.cloudflare.com) (la cuenta gratis sirve).
 2. Ve a **Workers & Pages** → **Create application** → **Get started** → **Drag and drop your files**.
-3. En el nombre del proyecto escribe **`iva-dp-bg`** → la dirección será `https://iva-dp-bg.pages.dev` (si ese nombre ya estuviera ocupado, Cloudflare le agrega unas letras: usa la dirección que te muestre).
+3. El proyecto ya existe: se llama **`calculador-iva-dorado-bg`** y la dirección es **https://calculador-iva-dorado-bg.pages.dev/**. Para publicar cambios, mira la nota que está debajo de esta lista. **Ojo:** Cloudflare no deja cambiarle el nombre a un proyecto. Para tener otra dirección toca crear un proyecto nuevo y borrar el viejo cuando ya nadie lo use.
 4. Arrastra **la carpeta `sitio`** (solo esa; no la carpeta completa ni el ZIP) → **Deploy site** → cuando termine de subir, **Save and Deploy**.
 5. Abre la dirección y mándales el enlace a tus compañeros de recepción.
 6. **En el celular:** menú del navegador → **Agregar a la pantalla de inicio**, para abrirla como una app.
@@ -151,7 +151,7 @@ Hoy (noviembre de 2026) la tarifa es **19 %**. En el Congreso hay un proyecto de
 
 ## 13. Datos pendientes `{POR CONFIRMAR}`
 
-- **La dirección final** en Cloudflare (`iva-dp-bg.pages.dev` si el nombre está libre).
+- ~~**La dirección final** en Cloudflare~~ ✅ Lista: https://calculador-iva-dorado-bg.pages.dev/
 - **Qué revisa el hotel** para dejar exento a un extranjero (documentos y pasos). La página solo dice «si cumplen los requisitos de la DIAN».
 - **Si el sistema del hotel acepta los puntos** al pegar (por eso están **Copiar** y **Sin puntos**).
 - **La tarifa**: 19 % vigente; estar pendiente del proyecto de ley (punto 10).
