@@ -54,7 +54,7 @@
     <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
          alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
     <h1 class="encabezado__titulo">Calculadora De IVA Del <span class="tarifa tarifa--junta">19%</span></h1>
-    <p class="encabezado__version">v1.0 · Actualizada el jueves 26 nov 2026, 10:22&nbsp;a.&nbsp;m.</p>
+    <p class="encabezado__version">v1.1 · Actualizada el miércoles 2 dic 2026, 9:27&nbsp;a.&nbsp;m.</p>
   </header>
 
   <main id="contenido">
@@ -116,15 +116,19 @@
 
   <!-- ===========================================================
        PIE
-       Qué es: crédito de JX Enterprise (formato exacto de JX; antes decía
-       «JX Company», cambiado por pedido de JX en la v1.0).
-       Depende de: .pie y .footer-dev en estilos.css
+       Qué es: crédito de JX Enterprise. Solo «JX Enterprise» y el maletín
+       son enlace (pestaña nueva). Las letras no se mueven: las cruza un
+       brillo, y el maletín se mece cuando el brillo le pasa por encima.
+       «JX Enterprise» va en UN solo span (si se parte, el brillo se parte)
+       y pegado al maletín, sin espacios entre las etiquetas.
+       Depende de: .pie y .footer-dev en estilos.css (sección 11) y
+       «Crédito» en app.js (pausa la animación si el pie no se ve)
        =========================================================== -->
   <footer class="pie">
     <p class="footer-dev">
       <span class="footer-dev-txt">Diseño y desarrollo:</span>
-      <span class="footer-dev-jx">JX</span>
-      <span class="footer-dev-co">Enterprise</span>
+      <a class="footer-dev-enlace" href="https://jx-enterprise.pages.dev/" target="_blank" rel="noopener noreferrer"
+         title="Visita la web de JX Enterprise"><span class="footer-dev-jx">JX Enterprise</span><span class="footer-dev-maletin" aria-hidden="true"></span></a>
     </p>
   </footer>
 

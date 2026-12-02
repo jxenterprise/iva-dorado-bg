@@ -2,7 +2,7 @@
 
 Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.** Arriba está lo **VIGENTE**. Abajo del todo, en «📜 HISTORIA», queda sin cambios todo lo que se hizo antes de la v1.0.
 
-> **Versión actual: v1.0** · actualizada el **jueves 26 nov 2026, 10:22 a. m.** (hora de Colombia).
+> **Versión actual: v1.1** · actualizada el **miércoles 2 dic 2026, 9:27 a. m.** (hora de Colombia).
 > Publicada en **https://calculador-iva-dorado-bg.pages.dev/** · Repo: **https://github.com/jxenterprise/iva-dorado-bg** (rama `main`).
 
 ## 🔢 REGLA DE VERSIONES (pedido de JX, 26 nov 2026)
@@ -17,7 +17,7 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - **Para quién:** recepción del Hotel Dorado Plaza **Bocagrande** (Cartagena). JX («Bro jx») y sus compañeros.
 - **Cuenta:** IVA = valor × 19 %. Ej.: 1.425.000 → **270.750**. Si trae centavos, se cobra el **siguiente peso**: 1.252.601 × 19 % = 237.994,19 → **237.995** (nunca se cobra de menos).
 - **Título:** «Calculadora De IVA Del 19%». El «19%» lo pone `app.js` desde `TARIFA`, junto y sin espacio, como lo escribió JX.
-- **Crédito:** `Diseño y desarrollo: JX Enterprise` en el pie, con el formato exacto de JX (`.footer-dev`, letras doradas). Antes decía «JX Company» y JX lo cambió en la v1.0. Nunca «JX Studio».
+- **Crédito:** `Diseño y desarrollo: JX Enterprise` en el pie, con el formato de JX (`.footer-dev`, letras doradas). Desde la v1.1, «JX Enterprise» + maletín son enlace a https://jx-enterprise.pages.dev/ y llevan animación (ver «✨ Crédito animado»). El nombre es siempre **«JX Enterprise»**, ninguna variante (se unificó en todo el proyecto, también en la historia de abajo, por pedido de JX). Nunca «JX Studio».
 - **Siempre en claro:** JX quitó el modo noche en la v1.0 («ya me arrepentí… eliminemos todo el código de eso»). No queda nada de ese código y `tema.js` se borró.
 - **Proyectos hermanos:** Listado de reservas DP (misma sede, mismo diseño, misma privacidad; de ahí se copiaron logo, favicons, Karla y pantalla de carga), Manual de turnos y Web Check-in.
 - **Dónde se publica:** Cloudflare Pages, proyecto **`calculador-iva-dorado-bg`** → **https://calculador-iva-dorado-bg.pages.dev/**. Se sube **solo la carpeta `sitio/`**. Antes estuvo en `visualizador-iva-dorado-bg.pages.dev`; Cloudflare no deja renombrar un `*.pages.dev`, así que se creó un proyecto nuevo.
@@ -52,6 +52,19 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 - **Espaciados:** márgenes 16 px (12 px ≤ 380) · tarjetas 16 px (20 px desde 520) · ancho máximo 640 px (680 px ≥ 1440).
 - **Patrones de componente:** `.valor__caja` (campo grande con «$» y la ✕) · `.boton--primario.boton--ancho` (Calcular) · `.resultado` (etiqueta «IVA 19 %», monto grande, `.boton--secundario.boton--ancho` Copiar) · `.historial-dia` (`<details>` con `.historial-dia__cabeza`: fecha + «N cálculos · IVA total $ X» + flecha dorada que gira) · `.historial` (líneas) · `.enlace--peligro` · `<dialog class="dialogo">` · `.aviso` flotante · pantalla de carga «Trazo de oro» v2.1 (`data-fondo="vidrio"`).
 
+## ✨ Crédito animado (v1.1, pedido de JX: «tiene que quedar exactamente así»)
+**Regla de oro: solo se mueve el maletín. Las letras nunca se mueven; a ellas solo las cruza el brillo.** Es solo CSS (`estilos.css`, sección 11); `app.js` (módulo 10) únicamente la pausa.
+- **HTML:** `.footer-dev` → `.footer-dev-txt` («Diseño y desarrollo:», texto normal) + `a.footer-dev-enlace` (`target="_blank" rel="noopener noreferrer"`, `title="Visita la web de JX Enterprise"`) → `.footer-dev-jx` («JX Enterprise» en **un solo** span, para que el brillo sea una sola franja) + `.footer-dev-maletin` (`aria-hidden`), sin espacios entre las etiquetas. La clase `.footer-dev-co` se borró.
+- **Colores (variables en `:root`):** `--jx-oro` (#E8C86A → #C9A84C, **fijo**, sello de JX) · `--jx-texto #111` (el pie es claro) · `--jx-destello` (dorado muy claro **#FBE48E**, no blanco; se probó #FFF0B0 y las letras casi desaparecían) · `--jx-resplandor` / `--jx-resplandor-0` · `--jx-maletin` (SVG en `data:` usado como máscara, igual que `--grano`).
+- **Ciclo de 10 s** (4 s con mouse o teclado, variable `--jx-ciclo`): ida 0–2 s, de derecha a izquierda; vuelta 5–6,9 s, de izquierda a derecha; el resto es pausa, con el brillo fuera.
+- **Sincronía:** el brillo se mide en `em` desde la derecha, donde está el maletín, así que no depende del ancho de la letra de cada equipo. El texto y el maletín comparten `@keyframes jx-brillo`; `--jx-desfase` (1.1em = maletín .92 + espacio .18) alinea el texto. El centro del brillo pasa por el maletín a los **0,52 s** y a los **6,4 s**: ahí está el máximo de `jx-mecer` (18°, rebote 7°, vaivén 2,5°; menos de 0,9 s). Si se toca `jx-brillo`, hay que volver a cuadrar `jx-mecer` y `jx-iluminar`.
+- **Ojo con el signo:** cuelga del asa (`transform-origin: 50% 0`), así que `rotate(18deg)` lo lleva a la **izquierda** y `rotate(-18deg)` a la **derecha**.
+- **Ancho máximo del texto:** 10,3 em (medido: Segoe UI 8,85 · Arial 9,83 · Verdana 9,81). Si algún día el texto es más ancho, hay que alargar el `11.4em` de `jx-brillo`.
+- **Reducir movimiento:** las animaciones están dentro de `prefers-reduced-motion: no-preference`; con «reducir» no existe ninguna.
+- **Pausa:** `vigilarCredito()` (IntersectionObserver) pone `.footer-dev--pausa` cuando el pie no se ve. Sin JavaScript, la animación sigue.
+- **Sin evento `visita_jx`:** esta web no tiene Google Analytics ni cookies (regla de privacidad).
+- **Contraste:** el dorado JX sobre marfil es bajo (entre 1,3:1 y 1,9:1 aprox.; menos en el instante del brillo). Es decisión de marca de JX; «Diseño y desarrollo:» sí va casi negro.
+
 ## Decisiones vigentes (v1.0) y por qué
 | Decisión | Motivo |
 |---|---|
@@ -61,6 +74,7 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 | **Siempre claro**, sin modo noche ni botón; se borró `js/tema.js` y todo el CSS de noche | JX: «mejor la web siempre en blanco… eliminemos todo el código de eso». |
 | Título **«Calculadora De IVA Del 19%»** y debajo **«v1.0 · Actualizada el …»** | Pedido de JX (con la regla de versiones). |
 | Pie: **«Diseño y desarrollo: JX Enterprise»** | Respuesta de JX: «Cambiar el crédito del pie». |
+| **v1.1:** el crédito lleva enlace, maletín y brillo | Pedido de JX: el mismo resultado ya aprobado en otra de sus webs, hecho con el código de esta. |
 | **Historial por días** en desplegables: **hoy abierto**, los días anteriores **cerrados**. Cada cabecera dice «Hoy · Jueves 26 nov 2026» (o «Ayer · …» o solo la fecha) + **cantidad de cálculos + IVA total del día**. Cada línea: IVA, valor de la reserva y hora exacta con segundos | JX: «que no se vaya a acumular… un desplegable cada que pasen los días». Respuestas: «7 días» y «Cantidad + total del IVA». |
 | Se guardan los **últimos 7 días de calendario** (hoy y los 6 anteriores, hora de Colombia); lo más viejo se borra solo. Hay un tope de seguridad de 1.000 líneas | Respuesta de JX: «7 días». |
 | Si se abre o cierra un día a mano, se respeta mientras la página esté abierta (se recuerda con el **clic** en la cabecera, no con el evento `toggle`, que también salta al repintar). A medianoche «Hoy» pasa a «Ayer» solo: se revisa cada minuto y **solo se repinta si cambió el día** | Que no se cierre ni se mueva lo que se está mirando. |
@@ -77,7 +91,8 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 | `js/app.js → LLENADO (1150 ms)`, `PAUSA (150 ms)` | cuánto dura la rueda (≈ 2,5 s con la salida del cargador) | comentario del cargador en `index.html`; README §2 |
 | `js/app.js → DIAS_HISTORIAL (7)`, `MAX_HISTORIAL (1000)` | cuántos días se guardan | comentario de HISTORIAL en `index.html`; README §4 |
 | `js/app.js → DIAS`, `MESES`, `horaDe()`, `fechaDe()` | cómo se escriben día, fecha y hora en el historial | — |
-| `index.html → .footer-dev` | crédito «JX Enterprise» (formato exacto) | — |
+| `index.html → .footer-dev` | crédito «JX Enterprise» + enlace + maletín | README §6 |
+| `css/estilos.css → --jx-*` (sección 1) y `jx-*` (sección 11) | colores y tiempos del crédito animado | «✨ Crédito animado» de este archivo |
 
 ## 🧭 MAPA DEL CÓDIGO (v1.0)
 **Archivos de `sitio/`:** `index.html` · `css/estilos.css` · `css/cargador-dorado(.min).css` · `css/fuentes/` (Karla + licencia OFL) · `js/iva.js` · `js/app.js` · `js/cargador-dorado(.min).js` · `img/` (logo WebP + favicons). **Ya no existe `js/tema.js`.**
@@ -87,7 +102,7 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 - **ENCABEZADO:** logo + h1 + `.encabezado__version`.
 - **CALCULAR** (`.tarjeta`): `#valor`, `#btn-borrar`, `#valor-aviso`, `#btn-calcular`, `#resultado` (oculto hasta calcular: «IVA <span.tarifa>», `#res-monto`, `#btn-copiar`), `#res-lector` (aria-live).
 - **HISTORIAL:** `#historial-vacio`, `#lista-historial` (`div.historial-dias`, donde app.js pinta un `<details>` por día) y `#historial-nota` con `#btn-borrar-historial`.
-- **PIE:** crédito exacto. También están `#dlg-confirmar` y `#aviso`.
+- **PIE:** crédito con enlace y maletín (v1.1). También están `#dlg-confirmar` y `#aviso`.
 - Al final, con `defer`: `iva.js` y `app.js`.
 
 ### `sitio/css/estilos.css`
@@ -96,7 +111,7 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 ### `sitio/js/iva.js` → `window.LogicaIVA` (también `module.exports` para probar en Node)
 1 tarifa y límites (`TARIFA = 19`, `MAX_DIGITOS = 12`, `TARIFA_BP = 1900`) · 2 formato (`conPuntos`, `tarifaTexto` → «19 %» con espacio que no se parte) · 3 `leer(texto)` → `{ digitos, pesos, centavos, recortado }` · 4 `reformatear(crudo, cursor)` → `{ texto, cursor, digitos, recortado }` · 5 `calcular(valor)` → `{ valor, tarifa, iva, redondeado }` (enteros en diezmilésimas; centavos → siguiente peso).
 
-### `sitio/js/app.js` (un IIFE, 10 módulos en orden)
+### `sitio/js/app.js` (un IIFE, 11 módulos en orden)
 1. **Utilidades:** `$`, `esc`, `cifras`, `puntos`.
 2. **Almacén:** `leer`/`guardar` con prefijo `iva-dp-bg:` y respaldo en memoria.
 3. **Hora de Colombia:** `horaDe` («9:30:04 p. m.», con segundos), `fechaDe` («Jueves 26 nov 2026»), `diaDe` («2026-11-26», para agrupar).
@@ -106,7 +121,8 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 7. **Copiar:** Clipboard API con respaldo `execCommand`.
 8. **Historial por días:** líneas `{t, v, i}` (`entradaSana` recalcula el IVA desde el valor) · `podar` (7 días de calendario, tope 1000) · `registrar` (mismo valor seguido → solo se actualiza la hora) · `pintarHistorial` (agrupa por `diaDe`, «Hoy/Ayer», cantidad + IVA total, `open` según `abiertos[dia]` o hoy) · `click` en la cabecera: guarda `abiertos[dia]` y pone `.historial-dia--animar` (se quita en `animationend`) · borrar con confirmación.
 9. **Confirmar y aviso:** `confirmar()` con `<dialog>`, `aviso()` flotante.
-10. **Arranque:** pone la tarifa en `.tarifa` (en `.tarifa--junta` sin espacio: «19%»), revisa cada minuto si cambió el día (`diaPintado`) y solo entonces repinta, limpia el campo, eventos, rueda al entrar.
+10. **Crédito (v1.1):** `vigilarCredito()` pausa la animación del pie cuando no se ve.
+11. **Arranque:** pone la tarifa en `.tarifa` (en `.tarifa--junta` sin espacio: «19%»), revisa cada minuto si cambió el día (`diaPintado`) y solo entonces repinta, limpia el campo, eventos, rueda al entrar.
 
 **`localStorage`:** solo `iva-dp-bg:historial`. La clave vieja `iva-dp-bg:ajustes` (tema) ya no se usa. La pantalla de carga usa `sessionStorage` (`dorado-loader:*`).
 
@@ -127,10 +143,17 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 - **Anchos 300, 320, 360, 414, 768, 1024, 1440 y 1920 px:** sin scroll de lado y nada se sale de la pantalla, con el IVA máximo y todos los días abiertos.
 - **Accesibilidad (axe-core 4.10, WCAG 2.2 AA + buenas prácticas):** 0 problemas, después de pasar el total del día de bronce a `--texto-fuerte` por contraste. **Consola:** 0 errores.
 
+### Pruebas v1.1 (2 dic 2026, Edge/Playwright sobre `sitio/` en local)
+- **Animación congelada en 16 momentos, con capturas:** 0,5 s, maletín iluminado y a la izquierda (17,4°); 0,8–1,5 s, brillo por las letras hacia la izquierda; 6,2 s, por «Enterprise»; 6,4 s, maletín iluminado y a la derecha (18°). Las 5 capturas de pausa son idénticas byte a byte: ninguna letra iluminada.
+- **Mouse y teclado:** el ciclo pasa a 4 s y las 5 animaciones quedan en el mismo instante. Contorno fino `--bronce` con el teclado. El enlace abre en otra pestaña con `window.opener` nulo.
+- **Pausa, reducir movimiento y sin JavaScript:** fuera de pantalla se pausan las 5 a la vez y luego siguen; con «reducir» hay 0 animaciones; sin JavaScript se anima.
+- **Anchos 300, 320, 360, 414, 768, 1024, 1440 y 1920 px:** una sola línea y sin scroll de lado. La calculadora sigue igual (1.425.000 → 270.750). **Consola:** 0 errores.
+- No se repitió axe-core ni se probó en Safari o Firefox.
+
 ## `{POR CONFIRMAR}` pendientes
-1. **Permiso para subir a GitHub:** la cuenta de este equipo (Jampier-Developer) recibió un 403 en `jxenterprise/iva-dorado-bg`. Falta agregarla como colaboradora o iniciar sesión con la cuenta jxenterprise (`gh auth login`). JX dará el permiso para hacer el push al final.
+1. ~~**Permiso para subir a GitHub**~~ ✅ **Resuelto (visto el 2 dic 2026):** la cuenta activa de `gh` en este equipo es jxenterprise, con permiso de escritura. Antes, con Jampier-Developer, daba 403.
 2. **El repo de GitHub es público:** se recomendó volverlo privado (por la regla de privacidad).
-3. **Cómo publica Cloudflare:** si el proyecto `calculador-iva-dorado-bg` está conectado a GitHub, se publica solo con cada push. Si se subió arrastrando la carpeta, hay que volver a arrastrar `sitio/`.
+3. ~~**Cómo publica Cloudflare**~~ ✅ **Resuelto (2 dic 2026):** el proyecto está conectado a GitHub (check «Cloudflare Pages» en cada commit) y se publica solo con cada push a `main`.
 4. **Si el sistema del hotel (o el datáfono) acepta los puntos** al pegar (hoy Copiar los pone).
 5. **Tarifa:** 19 % vigente a nov-2026. Seguir el proyecto de Ley de Rescate Económico (Hacienda estudia bajar la tarifa general a 18 % o 17 %). Si cambia, se cambia `TARIFA` en `js/iva.js`, más el `<title>` y el comentario del h1 en `index.html`.
 6. Qué revisa el hotel para dejar exento a un extranjero: ya no aplica en la página (solo calcula el 19 %), pero queda como referencia en el README §5.
@@ -141,6 +164,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 ## 🗓️ Versiones (fecha y hora de Colombia)
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con enlace a https://jx-enterprise.pages.dev/, maletín y brillo sincronizados (ver «✨ Crédito animado»). Se borró `.footer-dev-co`. El nombre viejo de la marca se cambió por «JX Enterprise» en `index.html` (comentario) y en este archivo. JX pidió documentar y subir. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → Calcular → IVA 19 % + Copiar. Rueda de carga al entrar y al calcular (≈ 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. Siempre clara (se borró el modo noche y `tema.js`). Pie «JX Enterprise». Historial por días en desplegables (hoy abierto), 7 días, con cantidad e IVA total por día y hora exacta por cálculo, y animación suave al abrir y cerrar. Probada completa. |
 | (antes de v1.0) | 26 nov 2026, en la mañana | Versión inicial: 2 casos (Solo IVA / Alojamiento + IVA), Colombiano/Extranjero, guía, modo noche negro, historial de 24 h. Después hubo un paso intermedio («v2» en la historia de abajo) que se convirtió en la v1.0. |
 
@@ -163,7 +187,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
   - **Alojamiento + IVA**: cuando el huésped paga el alojamiento en el hotel (tipo **Booking**): colombiano = alojamiento + IVA (1.425.000 + 270.750 = **1.695.750**); **extranjero = solo el alojamiento** (1.425.000).
   - **Extranjero no residente**: no paga IVA (Solo IVA → **$ 0**).
 - **Centavos (JX):** si el IVA trae centavos se cobra el **siguiente peso**: 237.994,19 → **237.995** (redondeo hacia arriba, para nunca cobrar de menos).
-- **Crédito:** `Diseño y desarrollo: JX Company` en el pie de la web, con el formato exacto (`.footer-dev`), igual que en el Listado de reservas. Nunca «JX Studio».
+- **Crédito:** `Diseño y desarrollo: JX Enterprise` en el pie de la web, con el formato exacto (`.footer-dev`), igual que en el Listado de reservas. Nunca «JX Studio».
 - **Proyectos hermanos:** Listado de reservas DP (misma sede, mismo diseño, misma privacidad; de ahí se copiaron logo, favicons, Karla y pantalla de carga), Manual de turnos y Web Check-in.
 - **Dónde se publica:** Cloudflare Pages, proyecto **`calculador-iva-dorado-bg`** → **https://calculador-iva-dorado-bg.pages.dev/** (confirmada por JX el 2026-11-26). Se sube **solo la carpeta `sitio/`**. Antes estuvo en `https://visualizador-iva-dorado-bg.pages.dev/`. Cloudflare no deja renombrar un `*.pages.dev`, así que para cambiar el nombre se creó un proyecto nuevo. El plan inicial de llamarla `iva-dp-bg` nunca se usó.
 

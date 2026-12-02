@@ -1,6 +1,6 @@
 # Calculadora De IVA Del 19% · Recepción · Hotel Dorado Plaza Bocagrande
 
-**v1.0** · actualizada el **jueves 26 nov 2026, 10:22 a. m.** (hora de Colombia)
+**v1.1** · actualizada el **miércoles 2 dic 2026, 9:27 a. m.** (hora de Colombia)
 
 Página para recepción: escribes el valor de la reserva, tocas **Calcular** y te dice **exacto** cuánto es el **IVA (19 %)**, sin calculadora y sin equivocarte. Los puntos de miles se ponen solos mientras escribes (`1.252.600`).
 
@@ -74,8 +74,10 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
 ## 6. Diseño: siempre claro
 
 - La página es **siempre clara** (marfil y dorado, el mismo diseño de las otras webs de recepción), de día y de noche. **No tiene modo noche.**
-- Debajo del título sale la **versión** y la fecha y hora de la última actualización (hoy: v1.0).
-- En el pie: **Diseño y desarrollo: JX Enterprise**.
+- Debajo del título sale la **versión** y la fecha y hora de la última actualización (hoy: v1.1).
+- En el pie: **Diseño y desarrollo: JX Enterprise** con un maletín. «JX Enterprise» y el maletín abren https://jx-enterprise.pages.dev/ en una pestaña nueva.
+  - Cada 5 segundos un **brillo** cruza el texto (una vez hacia la izquierda y otra hacia la derecha), y el **maletín se mece** justo cuando el brillo le pasa por encima. Las letras no se mueven.
+  - Al pasar el mouse o llegar con el teclado va más rápido. Se pausa si el pie no está en pantalla, y no se anima si el equipo tiene activado «reducir movimiento».
 
 ## 7. Qué hay en esta carpeta
 
@@ -117,8 +119,8 @@ Calculadora_IVA_Recepcion_Dorado_Plaza_Bocagrande/
 
 **La web vive en Cloudflare Pages:** proyecto **`calculador-iva-dorado-bg`** → **https://calculador-iva-dorado-bg.pages.dev/**
 
-- **Si el proyecto de Cloudflare está conectado a GitHub:** cada *push* a `main` la publica solo, en uno o dos minutos. En la configuración de Cloudflare, el comando de compilación va vacío y la carpeta de salida es `sitio`.
-- **Si se subió arrastrando la carpeta:** [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → `calculador-iva-dorado-bg` → **Create new deployment** → arrastra **solo la carpeta `sitio`** → **Save and Deploy**.
+- **El proyecto de Cloudflare está conectado a GitHub:** cada *push* a `main` la publica solo, en uno o dos minutos. En la configuración de Cloudflare, el comando de compilación va vacío y la carpeta de salida es `sitio`.
+- **Plan B, a mano (solo si algún día se desconecta de GitHub):** [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → `calculador-iva-dorado-bg` → **Create new deployment** → arrastra **solo la carpeta `sitio`** → **Save and Deploy**.
 - El historial de cada equipo **no se borra** al publicar una versión nueva.
 - **En el celular:** menú del navegador → **Agregar a la pantalla de inicio**, para abrirla como una app.
 - **Ojo:** Cloudflare no deja cambiarle el nombre a un proyecto. Para tener otra dirección toca crear un proyecto nuevo y borrar el viejo cuando ya nadie lo use.
@@ -156,8 +158,8 @@ Hoy (noviembre de 2026) la tarifa es **19 %**. En el Congreso hay un proyecto de
 
 ## 13. Datos pendientes `{POR CONFIRMAR}`
 
-- **Permiso para subir a GitHub:** en este computador la cuenta es **Jampier-Developer**, y no tiene permiso de escritura en `jxenterprise/iva-dorado-bg`. Hay que agregarla como colaboradora (en GitHub: **Settings** → **Collaborators**) o iniciar sesión con la cuenta jxenterprise (`gh auth login`).
-- **Cómo publica Cloudflare:** si está conectado a GitHub o si se subió arrastrando la carpeta (punto 9).
+- ~~**Permiso para subir a GitHub**~~ ✅ Listo: este computador ya usa la cuenta jxenterprise, que tiene permiso de escritura.
+- ~~**Cómo publica Cloudflare**~~ ✅ Está conectado a GitHub (punto 9).
 - **Si el sistema del hotel acepta los puntos** al pegar (hoy **Copiar** los pone).
 - **La tarifa**: 19 % vigente; estar pendiente del proyecto de ley (punto 10).
 - ~~**La dirección final** en Cloudflare~~ ✅ Lista: https://calculador-iva-dorado-bg.pages.dev/
@@ -179,6 +181,7 @@ Cada actualización sube la versión (v1.0 → v1.1 → v1.2 …) y se anota aqu
 
 | Versión | Fecha y hora (Colombia) | Qué cambió |
 |---|---|---|
+| **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con **enlace** a la web de JX Enterprise, **maletín** dorado y **brillo** que va y viene. No cambió nada más de la página. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → **Calcular** → **IVA 19 %** + **Copiar**. Rueda de carga al entrar y al calcular (unos 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. **Siempre clara** (se eliminó el modo noche). Pie «JX Enterprise». **Historial por días** en desplegables (hoy abierto, los demás cerrados) con cantidad de cálculos, IVA total del día y hora exacta, guardado 7 días y con animación suave al abrir y cerrar. |
 | (antes de v1.0) | 26 nov 2026, en la mañana | Versión inicial: Solo IVA / Alojamiento + IVA, Colombiano / Extranjero, guía de a quién se le cobra, modo noche negro, historial de 24 horas. |
 

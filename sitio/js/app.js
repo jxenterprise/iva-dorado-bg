@@ -13,7 +13,8 @@
  *   3 Hora de Colombia · 4 Rueda (pantalla de carga ~2,5 s)
  *   5 Campo del valor (puntos automáticos sin mover el cursor)
  *   6 Calcular y mostrar el resultado · 7 Copiar
- *   8 Historial por días (desplegables) · 9 Confirmar y aviso · 10 Arranque
+ *   8 Historial por días (desplegables) · 9 Confirmar y aviso ·
+ *   10 Crédito (pausa su animación si no se ve) · 11 Arranque
  * ===================================================================== */
 (function (window, document) {
   'use strict';
@@ -348,7 +349,21 @@
   }
 
   /* ================================================================
-   * 10) ARRANQUE — la rueda gira completa al entrar, cada vez.
+   * 10) CRÉDITO — pausa el brillo y el maletín (los dos a la vez) mientras
+   *     el pie no está en pantalla, para no gastar batería. La animación es
+   *     solo CSS: sin este módulo sigue funcionando, solo que sin pausa.
+   * ================================================================ */
+  function vigilarCredito() {
+    var credito = $('.footer-dev');
+    if (!credito || !('IntersectionObserver' in window)) { return; }
+    new IntersectionObserver(function (entradas) {
+      var seVe = entradas[entradas.length - 1].isIntersecting;
+      credito.classList[seVe ? 'remove' : 'add']('footer-dev--pausa');
+    }).observe(credito);
+  }
+
+  /* ================================================================
+   * 11) ARRANQUE — la rueda gira completa al entrar, cada vez.
    * ================================================================ */
   function iniciar() {
     // la tarifa sale de js/iva.js (un solo lugar): «19 %» en el resultado y «19%» (junto) en el título
@@ -363,7 +378,7 @@
       if (hoy !== diaPintado) { diaPintado = hoy; pintarHistorial(); }
     }, 60000);
     campo.value = '';                               // siempre arranca limpio (el navegador a veces recuerda lo último)
-    eventosCampo(); eventosBotones(); eventosHistorial();
+    eventosCampo(); eventosBotones(); eventosHistorial(); vigilarCredito();
     alCambiarValor();
     pintarHistorial();
     girar('Preparando la calculadora…', function () {});
