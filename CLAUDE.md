@@ -43,13 +43,13 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 |---|---|
 | **D1 de Cloudflare** (no Supabase) | La web ya está en Pages y Turnos y el Editador de reservas ya usan D1. Supabase gratis se pausa tras 1 semana sin uso y deja la clave en la página. |
 | **PIN de recepción** = el que dio JX por el chat (está **solo** como secreto `PIN` en Cloudflare, nunca en el repo). **5 fallos por IP → 15 min bloqueado** | JX: «PIN de recepción» y «te lo paso por aquí». El PIN es corto (4 cifras), por eso el freno. Ojo: todo el hotel sale por la misma IP; un bloqueo frena a todos 15 min (la calculadora sigue y lo pendiente se sube después). |
-| **Quién calculó** en cada línea, de una **lista fija** (variable `NOMBRES`), escogido una vez por equipo; «Cambiar» arriba del valor | JX: «Nombre de quien calculó» + «Lista fija». **Los nombres están `{POR CONFIRMAR}`**: JX aún no los pasó; mientras tanto, «Seguir» = «sin nombre». |
+| **Quién calculó** en cada línea, de una **lista fija** (variable `NOMBRES`), escogido una vez por equipo; «Cambiar» arriba del valor | JX: «Nombre de quien calculó» + «Lista fija». **Nombres (los pasó JX con captura, 17 dic 2026):** Jampier Estrada, Yakeline Gil, Angie Dueñas, Cindy Meza, Daniel Bolaño, Jaime Valera. JX escribió «Jampier estrad», pero su captura dice «Jampier Estrada» y se usó esa. |
 | **30 días**, **sin «Borrar historial»** (se quitó el botón y `confirmar()`/`#dlg-confirmar`) | JX: «30 días, sin borrar»: constancia ante reclamos. Lo viejo lo borra el servidor en cada envío. |
 | **Sin internet:** la línea queda `p: true` («sin subir», rojo) y se sube sola (cada 30 s, al volver la red, al volver a la pestaña). **Lo que cada equipo tenía (v1.1, sin `id`) se sube una vez como «sin nombre»** | JX: «Guardar y subir después». |
 | **Analítica apagada** (`web_analytics_tag` = null en el proyecto) | JX: «Quitarla». Se había activado el 17 dic 2026 ~00:01 (Col) en TODAS sus webs del hotel; solo se quitó aquí. Las demás siguen con analítica (se le avisó a JX). |
 
 **Cómo funciona:**
-- **Cloudflare (cuenta de JX):** D1 `calculador-iva-db` (id `742686ff-65bb-4331-82ce-c5bff4f5d938`) en **Production** y `calculador-iva-db-pruebas` (id `79fcc265-68df-4ea2-8cb2-11fec986f73f`) en **Preview**, las dos con binding `DB`. Variables: `PIN` (secreto, en las dos) · `NOMBRES` (Preview: «Ana Prueba, Luis Prueba»; Production: `{POR CONFIRMAR}`). Cambiar una variable exige volver a publicar (Retry deployment).
+- **Cloudflare (cuenta de JX):** D1 `calculador-iva-db` (id `742686ff-65bb-4331-82ce-c5bff4f5d938`) en **Production** y `calculador-iva-db-pruebas` (id `79fcc265-68df-4ea2-8cb2-11fec986f73f`) en **Preview**, las dos con binding `DB`. Variables: `PIN` (secreto, en las dos) · `NOMBRES` (Preview: «Ana Prueba, Luis Prueba»; Production: «Jampier Estrada, Yakeline Gil, Angie Dueñas, Cindy Meza, Daniel Bolaño, Jaime Valera»). Cambiar una variable exige volver a publicar (Retry deployment).
 - **API** (`functions/api/`): `POST /api/entrar` → `{ nombres }` · `GET /api/historial[?desde=ms]` → `{ lineas:[{id,t,v,i,n}], hasta, inicio, nombres }` · `POST /api/historial {lineas:[{id,t,v,nombre}]}` → `{ guardados, rechazados, hasta }`. Todas con cabecera `X-Pin`. El servidor **recalcula el IVA** con `sitio/js/iva.js` (importado: la tarifa sigue en un solo lugar), rechaza nombres fuera de `NOMBRES` (salvo '') y valores fuera de 1…999.999.999.999, ignora lo de más de 30 días y lo de más de 10 min en el futuro. Respuestas con `Cache-Control: no-store` y `X-Robots-Tag: noindex`.
 - **Tablas:** `calculos (id PK, t, v, i, nombre, cambiado)` con índices en `t` y `cambiado` · `intentos (ip PK, fallos, desde)`.
 - **Lecturas baratas:** al abrir se bajan los 30 días; después solo `?desde=cursor` (filas con `cambiado >=`), para no gastar el límite gratis de D1 (5 M filas leídas/día; desde sep-2026 se corta al pasarlo).
@@ -60,7 +60,8 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - **API (curl):** PIN bueno/malo, «quedan N», bloqueo a los 5 fallos (429 aun con el PIN bueno), IVA recalculado (1.425.000 → 270.750), nombre fuera de lista rechazado, lo de hace 40 días ignorado. `functions/` no se sirve como archivo.
 - **Navegador (30 comprobaciones, 0 fallos):** pide PIN después de la rueda; Esc no cierra la primera vez; «PIN incorrecto. Te quedan 4 intentos.»; nombres como botones; historial viejo (v1.1) subido como «sin nombre» y lo de 40 días no; calcular sube con el nombre; mismo valor seguido = 1 línea; equipo B ve lo de A y A ve lo de B al revisar; sin internet → «sin subir» + nota, y al volver se sube solo; «Cambiar» con Cancelar/Esc; otro recepcionista con el mismo valor = línea nueva; PIN cambiado → «El PIN cambió» (se arregló que el aviso se borraba al terminar la rueda); 300/360/768/1440 px sin scroll de lado; botones ≥ 44 px; consola sin errores (salvo los 401 y «sin internet» provocados a propósito).
 - **axe-core 4.10 (WCAG 2.2 AA + buenas prácticas):** 0 problemas (diálogo PIN, diálogo nombres, página con historial).
-- **No probado:** Safari/Firefox; la vista previa real en Cloudflare se revisa después del push.
+- **Vista previa real en Cloudflare** (rama de Claude, base de pruebas): las mismas 30 comprobaciones, **0 fallos**, consola sin errores. (Para repetirla hay que vaciar antes la base de pruebas: la prueba cuenta líneas desde cero.) La base de pruebas quedó vacía.
+- **No probado:** Safari/Firefox.
 
 ## 🖼️ REGLA DE IMÁGENES — SIEMPRE WebP
 Todas las imágenes de este proyecto van en **WebP**, sin excepción. Cualquier foto nueva que JX entregue (JPG, PNG, HEIC, capturas, lo que sea) se **convierte a WebP de inmediato** antes de meterla al proyecto, conservando resolución y calidad originales, y se guarda en `img/`. Nunca dejar JPG/PNG en el proyecto ni entregar copias de respaldo en otros formatos.
@@ -180,7 +181,7 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 - No se repitió axe-core ni se probó en Safari o Firefox.
 
 ## `{POR CONFIRMAR}` pendientes
-0. **(v1.2) Los nombres de recepción** para `NOMBRES` (Production). Sin ellos, cada equipo «Sigue» como «sin nombre».
+0. ~~**(v1.2) Los nombres de recepción**~~ ✅ cargados en `NOMBRES` (Production) el 17 dic 2026.
 0. **(v1.2) Permiso de JX para pasar la v1.2 a `main`** (publicarla en la dirección real).
 1. ~~**Permiso para subir a GitHub**~~ ✅ **Resuelto (visto el 2 dic 2026):** la cuenta activa de `gh` en este equipo es jxenterprise, con permiso de escritura. Antes, con Jampier-Developer, daba 403.
 2. **El repo de GitHub es público:** se recomendó volverlo privado (por la regla de privacidad).

@@ -180,7 +180,7 @@ Hoy (noviembre de 2026) la tarifa es **19 %**. En el Congreso hay un proyecto de
 
 - ~~**Permiso para subir a GitHub**~~ ✅ Listo: este computador ya usa la cuenta jxenterprise, que tiene permiso de escritura.
 - ~~**Cómo publica Cloudflare**~~ ✅ Está conectado a GitHub (punto 9).
-- **Los nombres de recepción** para la lista (variable `NOMBRES` en Cloudflare, Production). Mientras no estén, los cálculos se guardan como «sin nombre».
+- ~~**Los nombres de recepción**~~ ✅ Cargados: Jampier Estrada, Yakeline Gil, Angie Dueñas, Cindy Meza, Daniel Bolaño, Jaime Valera.
 - **Si el sistema del hotel acepta los puntos** al pegar (hoy **Copiar** los pone).
 - **La tarifa**: 19 % vigente; estar pendiente del proyecto de ley (punto 10).
 - ~~**La dirección final** en Cloudflare~~ ✅ Lista: https://calculador-iva-dorado-bg.pages.dev/
