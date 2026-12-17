@@ -44,9 +44,10 @@
   <!-- ===========================================================
        ENCABEZADO
        Qué es: logo de Recepción Bocagrande, el título y la VERSIÓN.
-       ZONA EDITABLE · VERSIÓN: en cada actualización se cambia la línea
-       .encabezado__version (v1.0 → v1.1 → v1.2…) con la fecha y la hora,
-       y se anota lo mismo en README.md y CLAUDE.md («Versiones»).
+       ZONA EDITABLE · VERSIÓN: en cada actualización se cambia el número de
+       la píldora .version (v1.3 → v1.4…). Desde la v1.3 la página muestra
+       SOLO el número (pedido de JX); la fecha y la hora se anotan en
+       README.md y CLAUDE.md («Versiones»).
        El «19%» del título lo pone app.js desde js/iva.js (TARIFA).
        Depende de: .encabezado en estilos.css
        =========================================================== -->
@@ -54,7 +55,7 @@
     <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
          alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
     <h1 class="encabezado__titulo">Calculadora De IVA Del <span class="tarifa tarifa--junta">19%</span></h1>
-    <p class="encabezado__version">v1.2 · Actualizada el jueves 17 dic 2026, 2:31&nbsp;p.&nbsp;m.</p>
+    <p class="encabezado__version"><span class="version" title="Versión de la calculadora">v1.3</span></p>
   </header>
 
   <main id="contenido">
@@ -112,9 +113,24 @@
          =========================================================== -->
     <section class="seccion" id="historial" aria-labelledby="historial-titulo">
       <h2 class="seccion__titulo" id="historial-titulo">Historial</h2>
+      <!-- v1.3: buscar un valor o un IVA y filtrar por persona (solo cambian lo que se ve, no la base) -->
+      <div class="historial__herramientas" id="historial-herramientas" hidden>
+        <div class="buscar">
+          <label class="solo-lector" for="buscar">Buscar un valor de reserva o un IVA</label>
+          <svg class="buscar__lupa" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <input type="text" id="buscar" inputmode="numeric" autocomplete="off" spellcheck="false" enterkeyhint="search"
+                 placeholder="Buscar valor o IVA">
+          <button type="button" class="valor__borrar" id="btn-buscar-borrar" aria-label="Borrar la búsqueda" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="personas" id="filtro-personas" role="group" aria-label="Ver los cálculos de"></div>
+      </div>
       <p class="nota" id="historial-vacio">Aún no hay cálculos.</p>
       <div class="historial-dias" id="lista-historial"></div>
       <p class="nota historial__nota" id="historial-nota" hidden></p>
+      <p class="historial__descargar" id="historial-descargar" hidden>
+        <button type="button" class="enlace" id="btn-excel-todo">Descargar los 30 días (Excel)</button></p>
     </section>
   </main>
 
@@ -165,6 +181,15 @@
       </div>
     </div>
   </dialog>
+
+  <!-- ===========================================================
+       HOJA DE IMPRESIÓN (v1.3) — vacía y oculta en pantalla. Al tocar
+       «Imprimir este día», app.js la llena (logo, día, turnos, total por
+       recepcionista, firmas, hora de impresión) y abre la impresora;
+       al imprimir se ve SOLO esta hoja.
+       Depende de: «Imprimir» en app.js; sección 16 de estilos.css
+       =========================================================== -->
+  <div class="hoja" id="hoja" aria-hidden="true"></div>
 
   <!-- Aviso flotante («Copiado: 270.750», «Máximo 12 cifras», etc.) -->
   <div class="aviso" id="aviso" role="status" aria-live="polite" hidden></div>

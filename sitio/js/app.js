@@ -20,8 +20,9 @@
  *   5 Campo del valor (puntos automáticos sin mover el cursor)
  *   6 Calcular y mostrar el resultado · 7 Copiar
  *   8 Historial compartido por días (desplegables) · 9 Servidor (subir y
- *   bajar el historial) · 10 Entrar (PIN y quién calcula) · 11 Aviso ·
- *   12 Crédito (pausa su animación si no se ve) · 13 Arranque
+ *   bajar el historial) · 10 Entrar (PIN y quién calcula) ·
+ *   11 Imprimir y Excel (v1.3) · 12 Aviso ·
+ *   13 Crédito (pausa su animación si no se ve) · 14 Arranque
  * ===================================================================== */
 (function (window, document) {
   'use strict';
@@ -305,31 +306,88 @@
     ordenar(); guardarHistorial(); pintarHistorial();
     sincronizar(false);
   }
-  function pintarHistorial() {
-    podar();
-    $('#historial-vacio').hidden = historial.length > 0;
-    // agrupar por día (el historial ya va del más nuevo al más viejo)
-    var hoy = diaDe(Date.now()), ayer = diaDe(Date.now() - 86400000), grupos = [], porDia = {}, sinSubir = 0;
-    historial.forEach(function (x) {
+  /*  v1.3 · BUSCAR, FILTRAR POR PERSONA Y COPIAR (solo cambian lo que se ve):
+   *   · «Buscar valor o IVA»: deja las líneas cuyo valor o IVA contiene esas cifras.
+   *   · Personas: «Todos» o una persona (solo salen las que tienen cálculos).
+   *   · Con un filtro activo, los días que tienen resultados se abren solos.
+   *   · Cada línea tiene su «Copiar» (el IVA con puntos).
+   *   · Cada día tiene «Imprimir este día» y «Excel» (siempre el día COMPLETO,
+   *     aunque haya un filtro): módulo 11.                                       */
+  var filtro = { persona: null, buscar: '' };       // persona: null = todos · '' = «sin nombre»
+  var firmaPintada = '';                            // para no repintar si nada cambió (cada 30 s llega la revisión)
+  var ICONO_IMPRIMIR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+  var ICONO_EXCEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function coincide(x) {
+    if (filtro.persona !== null && x.n !== filtro.persona) { return false; }
+    if (filtro.buscar && String(x.v).indexOf(filtro.buscar) < 0 && String(x.i).indexOf(filtro.buscar) < 0) { return false; }
+    return true;
+  }
+  function hayFiltro() { return filtro.persona !== null || !!filtro.buscar; }
+  /** Agrupa por día (la lista ya va del más nuevo al más viejo). */
+  function agrupar(lista) {
+    var grupos = [], porDia = {};
+    lista.forEach(function (x) {
       var d = diaDe(x.t);
       if (!porDia[d]) { porDia[d] = { dia: d, lineas: [], total: 0 }; grupos.push(porDia[d]); }
       porDia[d].lineas.push(x); porDia[d].total += x.i;
-      if (x.p) { sinSubir++; }
     });
-    $('#lista-historial').innerHTML = grupos.map(function (g) {
+    return grupos;
+  }
+  function lineasDelDia(dia) { return historial.filter(function (x) { return diaDe(x.t) === dia; }); }
+  /** Las personas con cálculos en el historial, en el orden de la lista de nombres; «sin nombre» al final. */
+  function personas() {
+    var hay = {}, orden = [];
+    historial.forEach(function (x) { hay[x.n] = true; });
+    acceso.nombres.forEach(function (n) { if (hay[n]) { orden.push(n); delete hay[n]; } });
+    Object.keys(hay).sort().forEach(function (n) { if (n) { orden.push(n); } });
+    if (hay['']) { orden.push(''); }
+    return orden;
+  }
+  function pintarPersonas() {
+    var lista = personas();
+    if (filtro.persona !== null && lista.indexOf(filtro.persona) < 0) { filtro.persona = null; }
+    var boton = function (valor, texto, activo) {
+      return '<button type="button" class="boton boton--chico ' + (activo ? 'boton--primario' : 'boton--secundario') +
+        '" data-persona="' + esc(valor) + '" aria-pressed="' + activo + '">' + esc(texto) + '</button>';
+    };
+    $('#filtro-personas').innerHTML = boton('*', 'Todos', filtro.persona === null) +
+      lista.map(function (n) { return boton(n, n || 'Sin nombre', filtro.persona === n); }).join('');
+  }
+  function pintarHistorial(forzar) {
+    podar();
+    var firma = JSON.stringify(historial) + '|' + JSON.stringify(filtro) + '|' + diaDe(Date.now()) + '|' + !!acceso.pin + '|' + acceso.nombres.join();
+    if (!forzar && firma === firmaPintada) { return; }
+    firmaPintada = firma;
+    $('#historial-herramientas').hidden = !historial.length;
+    $('#historial-descargar').hidden = !historial.length;
+    pintarPersonas();
+    var lista = historial.filter(coincide), filtrando = hayFiltro();
+    var vacio = $('#historial-vacio');
+    vacio.hidden = lista.length > 0;
+    vacio.textContent = historial.length ? 'Nada coincide con la búsqueda.' : 'Aún no hay cálculos.';
+    var hoy = diaDe(Date.now()), ayer = diaDe(Date.now() - 86400000), sinSubir = 0;
+    historial.forEach(function (x) { if (x.p) { sinSubir++; } });
+    $('#lista-historial').innerHTML = agrupar(lista).map(function (g) {
       var nombre = (g.dia === hoy ? 'Hoy · ' : g.dia === ayer ? 'Ayer · ' : '') + fechaDe(g.lineas[0].t);
-      var abierto = Object.prototype.hasOwnProperty.call(abiertos, g.dia) ? abiertos[g.dia] : g.dia === hoy;
-      var n = g.lineas.length;
+      var abierto = filtrando ? true : Object.prototype.hasOwnProperty.call(abiertos, g.dia) ? abiertos[g.dia] : g.dia === hoy;
+      var n = g.lineas.length, todos = filtrando ? lineasDelDia(g.dia).length : n;
+      var cuantos = (filtrando ? n + ' de ' + todos : n) + (todos === 1 ? ' cálculo' : ' cálculos');
       return '<details class="historial-dia" data-dia="' + esc(g.dia) + '"' + (abierto ? ' open' : '') + '>' +
         '<summary class="historial-dia__cabeza"><span class="historial-dia__texto">' +
           '<span class="historial-dia__fecha">' + esc(nombre) + '</span>' +
-          '<span class="historial-dia__resumen">' + n + (n === 1 ? ' cálculo' : ' cálculos') + ' · IVA total <strong>$\u00A0' + esc(puntos(g.total)) + '</strong></span>' +
+          '<span class="historial-dia__resumen">' + cuantos + ' · IVA total <strong>$\u00A0' + esc(puntos(g.total)) + '</strong></span>' +
         '</span><span class="historial-dia__flecha">' + FLECHA + '</span></summary>' +
+        '<div class="historial-dia__acciones">' +
+          '<button type="button" class="boton boton--primario boton--chico" data-imprimir="' + esc(g.dia) + '">' + ICONO_IMPRIMIR + 'Imprimir este día</button>' +
+          '<button type="button" class="boton boton--secundario boton--chico" data-excel="' + esc(g.dia) + '">' + ICONO_EXCEL + 'Excel</button>' +
+        '</div>' +
         '<ul class="historial">' + g.lineas.map(function (x) {
           return '<li><span class="historial__cobro">$\u00A0' + esc(puntos(x.i)) + ' <small class="historial__meta">IVA ' + esc(IVA.tarifaTexto()) + '</small></span>' +
             '<span class="historial__valor">Valor de la reserva: $\u00A0' + esc(puntos(x.v)) + '</span>' +
             '<span class="historial__meta">' + esc(horaDe(x.t)) + ' · ' + esc(x.n || 'sin nombre') +
-              (x.p ? ' · <span class="historial__pendiente">sin subir</span>' : '') + '</span></li>';
+              (x.p ? ' · <span class="historial__pendiente">sin subir</span>' : '') + '</span>' +
+            '<button type="button" class="boton boton--secundario boton--chico historial__copiar" data-copiar="' + esc(puntos(x.i)) + '"' +
+              ' aria-label="Copiar el IVA ' + esc(puntos(x.i)) + '">Copiar</button></li>';
         }).join('') + '</ul></details>';
     }).join('');
     var nota = 'Compartido entre los equipos de recepción: últimos ' + DIAS_HISTORIAL + ' días.';
@@ -339,20 +397,62 @@
     $('#historial-nota').hidden = false;
   }
   function eventosHistorial() {
+    var lista = $('#lista-historial');
     // cuando la PERSONA abre o cierra un día (clic, toque, Enter o espacio sobre la cabecera):
     // se recuerda mientras la página esté abierta y se anima suave (solo ese día, solo esa vez).
     // No se usa el evento «toggle»: también salta al repintar, y la animación se repetiría sola.
-    $('#lista-historial').addEventListener('click', function (e) {
-      var cabeza = e.target.closest ? e.target.closest('summary') : null;
+    lista.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target : null;
+      if (!t) { return; }
+      var b = t.closest('[data-copiar]');
+      if (b) {
+        var texto = b.getAttribute('data-copiar');
+        copiar(texto).then(function (bien) { aviso(bien ? 'Copiado: ' + texto : 'No se pudo copiar: selecciona el número y cópialo a mano.', bien ? 2200 : 4000); });
+        return;
+      }
+      b = t.closest('[data-imprimir]');
+      if (b) { imprimirDia(b.getAttribute('data-imprimir')); return; }
+      b = t.closest('[data-excel]');
+      if (b) { var d = b.getAttribute('data-excel'); descargarExcel(lineasDelDia(d), 'IVA_Recepcion_Bocagrande_' + d + '.csv'); return; }
+      var cabeza = t.closest('summary');
       if (!cabeza) { return; }
       var dia = cabeza.parentNode;
       abiertos[dia.getAttribute('data-dia')] = !dia.open;          // el clic todavía no lo cambió: queda al revés
       dia.classList.add('historial-dia--animar');
     });
-    $('#lista-historial').addEventListener('animationend', function (e) {
+    lista.addEventListener('animationend', function (e) {
       var dia = e.target.closest ? e.target.closest('.historial-dia') : null;
       if (dia) { dia.classList.remove('historial-dia--animar'); }
     });
+    // buscar: con puntos mientras se escribe (como el valor), y se filtra por las cifras
+    var buscar = $('#buscar');
+    buscar.addEventListener('input', function () {
+      var r = IVA.reformatear(buscar.value, buscar.selectionStart);
+      buscar.value = r.texto;
+      try { buscar.setSelectionRange(r.cursor, r.cursor); } catch (e) { /* nada */ }
+      filtro.buscar = r.digitos === '0' ? '' : r.digitos;
+      $('#btn-buscar-borrar').hidden = !buscar.value;
+      pintarHistorial();
+    });
+    buscar.addEventListener('keydown', function (e) { if (e.key === 'Escape' && buscar.value) { e.preventDefault(); borrarBusqueda(); } });
+    $('#btn-buscar-borrar').addEventListener('click', borrarBusqueda);
+    $('#filtro-personas').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-persona]') : null;
+      if (!b) { return; }
+      var v = b.getAttribute('data-persona');
+      filtro.persona = v === '*' ? null : v;
+      pintarHistorial();
+      var activo = $('#filtro-personas [aria-pressed="true"]');
+      if (activo) { activo.focus(); }                              // el foco no se pierde al repintar los botones
+    });
+    $('#btn-excel-todo').addEventListener('click', function () {
+      descargarExcel(historial, 'IVA_Recepcion_Bocagrande_30_dias_' + diaDe(Date.now()) + '.csv');
+    });
+  }
+  function borrarBusqueda() {
+    var b = $('#buscar');
+    b.value = ''; filtro.buscar = ''; $('#btn-buscar-borrar').hidden = true;
+    pintarHistorial(); b.focus();
   }
 
   /* ================================================================
@@ -555,7 +655,125 @@
   }
 
   /* ================================================================
-   * 11) AVISO FLOTANTE («Copiado: 270.750», «Calcula: …», etc.)
+   * 11) IMPRIMIR Y EXCEL (v1.3, respuestas de JX)
+   *   · «Imprimir este día»: llena la hoja #hoja y abre la impresora (o
+   *     «Guardar como PDF»). La hoja lleva el logo, el día, un resumen,
+   *     los cálculos SEPARADOS POR TURNO con su subtotal, el total por
+   *     recepcionista, líneas de firma y la hora de impresión.
+   *     Se imprime siempre el día completo, aunque haya un filtro.
+   *   · «Excel»: baja un archivo .csv (separado con «;», como lo abre Excel
+   *     en español) con el día o con los 30 días.
+   *   ZONA EDITABLE · TURNOS (JX: mañana 6 a. m.–2 p. m., tarde 2 p. m.–10 p. m.,
+   *   noche 10 p. m.–6 a. m.). Como la hoja es de UN día de calendario, la
+   *   noche sale partida: la madrugada (12–6 a. m.) arriba, porque empezó el
+   *   día anterior, y de 10 p. m. a 12 al final.
+   * ================================================================ */
+  var BLOQUES_TURNO = [
+    { turno: 'Noche', desde: 0, hasta: 6, horas: '12:00 a. m. – 6:00 a. m.', nota: 'Madrugada: este turno empezó el día anterior a las 10:00 p. m.', soloSiHay: true },
+    { turno: 'Mañana', desde: 6, hasta: 14, horas: '6:00 a. m. – 2:00 p. m.' },
+    { turno: 'Tarde', desde: 14, hasta: 22, horas: '2:00 p. m. – 10:00 p. m.' },
+    { turno: 'Noche', desde: 22, hasta: 24, horas: '10:00 p. m. – 12:00 a. m.', nota: 'Este turno sigue en la madrugada del día siguiente.' }
+  ];
+  function horaColombia(ms) { return new Date(ms - OFFSET).getUTCHours(); }
+  function turnoDe(ms) {
+    var h = horaColombia(ms);
+    for (var k = 0; k < BLOQUES_TURNO.length; k++) { if (h >= BLOQUES_TURNO[k].desde && h < BLOQUES_TURNO[k].hasta) { return BLOQUES_TURNO[k].turno; } }
+    return '';
+  }
+  function suma(lista, campo) { var s = 0; lista.forEach(function (x) { s += x[campo]; }); return s; }
+  function pesos(n) { return '$\u00A0' + puntos(n); }
+  function version() { var v = $('.version'); return v ? v.textContent.trim() : ''; }
+
+  function imprimirDia(dia) {
+    var lineas = lineasDelDia(dia).sort(function (a, b) { return a.t - b.t; });   // en papel, de la más temprana a la más tarde
+    if (!lineas.length) { return; }
+    var tasa = esc(IVA.tarifaTexto()), ahora = Date.now();
+    var fila = function (x) {
+      return '<tr><td>' + esc(horaDe(x.t)) + '</td><td>' + esc(x.n || 'Sin nombre') + (x.p ? ' <em>(sin subir)</em>' : '') + '</td>' +
+        '<td class="num">' + pesos(x.v) + '</td><td class="num">' + pesos(x.i) + '</td></tr>';
+    };
+    var turnos = BLOQUES_TURNO.map(function (b) {
+      var de = lineas.filter(function (x) { var h = horaColombia(x.t); return h >= b.desde && h < b.hasta; });
+      if (!de.length && b.soloSiHay) { return ''; }
+      return '<section class="hoja__turno"><h2 class="hoja__subtitulo">Turno ' + esc(b.turno.toLowerCase()) + ' <span>' + esc(b.horas) + '</span></h2>' +
+        (b.nota ? '<p class="hoja__aclaracion">' + esc(b.nota) + '</p>' : '') +
+        (de.length
+          ? '<table class="hoja__tabla"><thead><tr><th>Hora</th><th>Recepcionista</th><th class="num">Valor de la reserva</th><th class="num">IVA ' + tasa + '</th></tr></thead>' +
+            '<tbody>' + de.map(fila).join('') + '</tbody>' +
+            '<tfoot><tr><td colspan="2">' + de.length + (de.length === 1 ? ' cálculo' : ' cálculos') + '</td><td class="num">' + pesos(suma(de, 'v')) + '</td><td class="num">' + pesos(suma(de, 'i')) + '</td></tr></tfoot></table>'
+          : '<p class="hoja__vacio">Sin cálculos en este turno.</p>') +
+        '</section>';
+    }).join('');
+    // total por recepcionista (en el orden de la lista de nombres)
+    var porPersona = {}, orden = [];
+    lineas.forEach(function (x) {
+      if (!porPersona[x.n]) { porPersona[x.n] = []; orden.push(x.n); }
+      porPersona[x.n].push(x);
+    });
+    orden.sort(function (a, b) {
+      var ia = acceso.nombres.indexOf(a), ib = acceso.nombres.indexOf(b);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib) || (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b));
+    });
+    var personasHtml = '<section class="hoja__turno hoja__junto"><h2 class="hoja__subtitulo">Total por recepcionista</h2>' +
+      '<table class="hoja__tabla"><thead><tr><th>Recepcionista</th><th class="num">Cálculos</th><th class="num">Valor de las reservas</th><th class="num">IVA ' + tasa + '</th></tr></thead><tbody>' +
+      orden.map(function (n) {
+        var de = porPersona[n];
+        return '<tr><td>' + esc(n || 'Sin nombre') + '</td><td class="num">' + de.length + '</td><td class="num">' + pesos(suma(de, 'v')) + '</td><td class="num">' + pesos(suma(de, 'i')) + '</td></tr>';
+      }).join('') +
+      '</tbody><tfoot><tr><td>Total del día</td><td class="num">' + lineas.length + '</td><td class="num">' + pesos(suma(lineas, 'v')) + '</td><td class="num">' + pesos(suma(lineas, 'i')) + '</td></tr></tfoot></table></section>';
+    var pendientes = lineas.filter(function (x) { return x.p; }).length;
+    $('#hoja').innerHTML =
+      '<header class="hoja__cabeza">' +
+        '<img class="hoja__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878" alt="">' +
+        '<div class="hoja__titulos"><p class="hoja__titulo">Historial de IVA del ' + tasa + '</p>' +
+        '<p class="hoja__sub">Recepción · Hotel Dorado Plaza Bocagrande</p>' +
+        '<p class="hoja__dia">' + esc(fechaDe(lineas[0].t)) + '</p></div>' +
+      '</header>' +
+      '<div class="hoja__resumen">' +
+        '<div><span>Cálculos</span><strong>' + lineas.length + '</strong></div>' +
+        '<div><span>Valor de las reservas</span><strong>' + pesos(suma(lineas, 'v')) + '</strong></div>' +
+        '<div><span>IVA total</span><strong>' + pesos(suma(lineas, 'i')) + '</strong></div>' +
+      '</div>' +
+      turnos + personasHtml +
+      '<div class="hoja__firmas"><div><span></span>Entregado por</div><div><span></span>Recibido / revisado por</div></div>' +
+      '<footer class="hoja__pie">Impreso el ' + esc(fechaDe(ahora).toLowerCase()) + ', ' + esc(horaDe(ahora)) +
+        (acceso.nombre ? ' por ' + esc(acceso.nombre) : '') + ' · Calculadora de IVA ' + esc(version()) +
+        (pendientes ? ' · ' + pendientes + (pendientes === 1 ? ' cálculo sin subir' : ' cálculos sin subir') + ' a la base al imprimir' : '') + '</footer>';
+    // el nombre del PDF (si se escoge «Guardar como PDF»): descriptivo y con guion bajo
+    var tituloAntes = document.title;
+    document.title = 'IVA_Recepcion_Bocagrande_' + dia;
+    var listo = false;
+    var abrir = function () { if (listo) { return; } listo = true; window.print(); };
+    var alTerminar = function () {
+      window.removeEventListener('afterprint', alTerminar);
+      document.title = tituloAntes;
+      $('#hoja').innerHTML = '';
+    };
+    window.addEventListener('afterprint', alTerminar);
+    var logo = $('#hoja .hoja__logo');
+    if (logo.complete) { setTimeout(abrir, 50); } else { logo.onload = logo.onerror = abrir; setTimeout(abrir, 1500); }
+  }
+
+  /** Baja las líneas como .csv para Excel (UTF-8 con BOM y «;», como lo espera Excel en español). */
+  function descargarExcel(lineas, archivo) {
+    if (!lineas.length) { return; }
+    var celda = function (v) { v = String(v); return /[;"\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var filas = [['Fecha', 'Hora', 'Turno', 'Recepcionista', 'Valor de la reserva', 'IVA ' + IVA.tarifaTexto().replace('\u00A0', ' '), 'Estado']];
+    lineas.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (x) {
+      filas.push([diaDe(x.t), horaDe(x.t), turnoDe(x.t), x.n || 'Sin nombre', x.v, x.i, x.p ? 'sin subir' : 'guardado']);
+    });
+    var texto = '\uFEFF' + filas.map(function (f) { return f.map(celda).join(';'); }).join('\r\n') + '\r\n';
+    var blob = new Blob([texto], { type: 'text/csv;charset=utf-8' });
+    if (window.navigator.msSaveOrOpenBlob) { window.navigator.msSaveOrOpenBlob(blob, archivo); return; }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = archivo; a.hidden = true;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    aviso('Descargado: ' + archivo, 2600);
+  }
+
+  /* ================================================================
+   * 12) AVISO FLOTANTE («Copiado: 270.750», «Calcula: …», etc.)
    * ================================================================ */
   var tAviso = 0;
   function aviso(texto, ms) {
@@ -571,7 +789,7 @@
   }
 
   /* ================================================================
-   * 12) CRÉDITO — pausa el brillo y el maletín (los dos a la vez) mientras
+   * 13) CRÉDITO — pausa el brillo y el maletín (los dos a la vez) mientras
    *     el pie no está en pantalla, para no gastar batería. La animación es
    *     solo CSS: sin este módulo sigue funcionando, solo que sin pausa.
    * ================================================================ */
@@ -585,7 +803,7 @@
   }
 
   /* ================================================================
-   * 13) ARRANQUE — la rueda gira completa al entrar, cada vez; después,
+   * 14) ARRANQUE — la rueda gira completa al entrar, cada vez; después,
    *     si este equipo no ha entrado, se pide el PIN y quién calcula.
    * ================================================================ */
   function iniciar() {

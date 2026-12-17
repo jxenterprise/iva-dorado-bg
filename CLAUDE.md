@@ -2,13 +2,14 @@
 
 Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.** Arriba está lo **VIGENTE**. Abajo del todo, en «📜 HISTORIA», queda sin cambios todo lo que se hizo antes de la v1.0.
 
-> **Versión actual: v1.2** · actualizada el **jueves 17 dic 2026, 2:31 p. m.** (hora de Colombia). Historial **compartido** (D1 + PIN). Ver «🗄️ Historial compartido (v1.2)».
+> **Versión actual: v1.3** · actualizada el **jueves 17 dic 2026, 2:47 p. m.** (hora de Colombia). Imprimir un día, turnos, Excel, filtros. Ver «🖨️ Imprimir y herramientas (v1.3)». Historial **compartido** (D1 + PIN) desde la v1.2.
 > Publicada en **https://calculador-iva-dorado-bg.pages.dev/** · Repo: **https://github.com/jxenterprise/iva-dorado-bg** (rama `main`).
 
 ## 🔢 REGLA DE VERSIONES (pedido de JX, 26 nov 2026)
 - Cada actualización sube la versión: **v1.0 → v1.1 → v1.2 → …** El número lo decide JX; si no lo dice, se sube el segundo número en uno.
 - En cada actualización se cambian estas **tres** cosas, con la fecha y la hora reales de Colombia (`date` del equipo: zona «SA Pacific», UTC−5):
-  1. `sitio/index.html` → la línea `.encabezado__version`, debajo del título. Ejemplo: `v1.0 · Actualizada el jueves 26 nov 2026, 10:15 a.&nbsp;m.`
+  1. `sitio/index.html` → la línea `.encabezado__version`, debajo del título. ~~Ejemplo: `v1.0 · Actualizada el jueves 26 nov 2026, 10:15 a.&nbsp;m.`~~ **Desde la v1.3 (JX, 17 dic 2026: «solo deja la V.1… no es necesario colocar hora y fecha») la página muestra solo el número**, en la píldora dorada `.version`: `<span class="version">v1.3</span>`. La fecha y la hora siguen en README y CLAUDE.
+     - El «v1.3» del pie de la hoja impresa sale solo: `version()` en `app.js` lo lee de `.version`, así que basta con cambiar el HTML.
   2. `README.md` → la línea de versión arriba y la tabla «Versiones».
   3. `CLAUDE.md` → la línea «Versión actual» de arriba y «🗓️ Versiones» (qué cambió y por qué).
 
@@ -63,6 +64,30 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - **Vista previa real en Cloudflare** (rama de Claude, base de pruebas): las mismas 30 comprobaciones, **0 fallos**, consola sin errores. (Para repetirla hay que vaciar antes la base de pruebas: la prueba cuenta líneas desde cero.) La base de pruebas quedó vacía.
 - **No probado:** Safari/Firefox.
 
+## 🖨️ Imprimir y herramientas (v1.3, 17 dic 2026)
+**Pedido de JX:** versión «solo V.1… más detallado y mejor visual», historial por días con cuántas veces se usó, «un botón bonito de imprimir con el mismo diseño web», escoger qué día, «la hoja de impresión tenga un buen diseño con el logo del hotel». Respuestas (AskUserQuestion):
+| Decisión | Motivo |
+|---|---|
+| **Píldora dorada** `.version` con solo «v1.3» | JX: «Píldora dorada». |
+| **«Imprimir este día»** (`.boton--primario.boton--chico`) **dentro de cada día**, junto a «Excel» | JX: «Botón en cada día» (un día por hoja, para no recargar). |
+| Hoja: **turnos**, **total por recepcionista**, **firmas**, **hora de impresión** | JX: las cuatro + «3 turnos de 6 am a 2 pm y de 2 pm a 10 pm y de 10 pm a 6 am». |
+| La noche cruza la medianoche → la hoja de un día (calendario) pone **«Turno noche 12:00–6:00 a. m.»** arriba (solo si hubo cálculos, nota «empezó el día anterior a las 10:00 p. m.») y **«Turno noche 10:00 p. m.–12:00 a. m.»** abajo (nota «sigue en la madrugada del día siguiente») | Así cada hoja es un día de calendario, igual que los desplegables, y nada se cuenta dos veces. |
+| Extras: **filtrar por persona**, **Excel** (CSV `;` con BOM, abre directo en Excel en español), **copiar desde cada línea**, **buscar un valor** | JX los escogió. Excel es CSV porque no se usan librerías. |
+
+**Cómo funciona:**
+- **Hoja** (`#hoja`, al final del `<body>`): `imprimirDia(dia)` arma el HTML, pone `document.title = IVA_Recepcion_Bocagrande_<dia>` (nombre del PDF), espera el logo y llama `window.print()`; en `afterprint` devuelve el título y vacía `#hoja`. CSS sección 16: `.hoja { display:none }` en pantalla; en `@media print` se esconde todo lo demás. Mismos colores (variables), Karla en los títulos de sección. `tfoot` como `table-row-group` (si no, Chrome repite el total en cada página) y `.hoja__junto` no se parte.
+- **Turnos:** `BLOQUES_TURNO` en `app.js` (módulo 11). La hora de Colombia la da `horaColombia(t)`.
+- **Filtros:** `filtro {persona, buscar}`; con filtro los días se abren solos y la cabecera dice «N de M cálculos». La lista de personas sale de las líneas (solo quien tiene cálculos; «Sin nombre» al final). `firmaPintada` evita repintar si nada cambió (que no se cierre lo que se mira cada 30 s).
+- **Excel:** `descargarExcel(lineas, archivo)`; columnas Fecha;Hora;Turno;Recepcionista;Valor de la reserva;IVA 19 %;Estado. Respeta filtro y búsqueda. Archivos: `IVA_Recepcion_Bocagrande_<dia>.csv` y `IVA_Recepcion_Bocagrande_30_dias_<dia>.csv`.
+- **Diseño nuevo, todo con piezas que ya existían:** `.boton--chico` (44 px, píldora), `.buscar` (copia de `.valor__caja`, 50 px), `.personas` (botones primario/secundario con `aria-pressed`), `.historial__copiar`, `.historial-dia__acciones`.
+- **Sin cambios en el servidor** (`functions/` igual que en la v1.2).
+
+### Pruebas v1.3 (17 dic 2026, Wrangler `pages dev` + D1 local + Chromium/Playwright)
+- **Navegador (`e2e13`, 0 fallos):** píldora «v1.3» sin fecha; hoy abierto y ayer cerrado con «6 cálculos»; copiar desde una línea (portapapeles real); buscar «1.425» → «2 de 6», «Nada coincide»; filtro por persona (6 botones: solo quienes tienen cálculos); Excel del día (nombre, BOM, contenido) y de 30 días; imprimir llama `print()` con el título del PDF, turnos en orden, total por recepcionista, firmas y pie; `afterprint` limpia; 300/360/768/1440 px sin scroll de lado; controles ≥ 44 px; consola sin errores.
+- **PDF real (Chromium, carta):** 2 páginas; se arregló que «Total del día» salía repetido al partirse la tabla. Revisado en imagen.
+- **axe-core 4.10 (WCAG 2.2 AA + buenas prácticas):** 0 problemas (historial abierto, con búsqueda, con filtro).
+- **No probado:** Safari/Firefox, impresora física.
+
 ## 🖼️ REGLA DE IMÁGENES — SIEMPRE WebP
 Todas las imágenes de este proyecto van en **WebP**, sin excepción. Cualquier foto nueva que JX entregue (JPG, PNG, HEIC, capturas, lo que sea) se **convierte a WebP de inmediato** antes de meterla al proyecto, conservando resolución y calidad originales, y se guarda en `img/`. Nunca dejar JPG/PNG en el proyecto ni entregar copias de respaldo en otros formatos.
 **Única excepción técnica**: `favicon` (`.ico`/`.png`/`.svg`) y `apple-touch-icon.png`, porque ningún navegador soporta favicons en WebP.
@@ -112,13 +137,14 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 ## 🗂️ ÍNDICE DE ZONAS EDITABLES (v1.0)
 | Zona (archivo → lugar) | Qué contiene | Se repite en |
 |---|---|---|
-| `index.html → .encabezado__version` | versión + fecha y hora de la última actualización | README (versión y «Versiones») · CLAUDE («Versión actual» y «🗓️ Versiones») |
+| `index.html → .encabezado__version` | versión (desde la v1.3 solo el número, en `.version`; antes también fecha y hora) | README (versión y «Versiones») · CLAUDE («Versión actual» y «🗓️ Versiones») |
 | `index.html → h1` | «Calculadora De IVA Del <span class="tarifa tarifa--junta">19%</span>» | `<title>` |
 | `js/iva.js → TARIFA` | % de IVA (hoy 19; admite hasta 2 decimales) | la página lo pinta sola en todo `.tarifa` (título, resultado e historial). El `<title>` y el comentario «19%» del HTML se cambian a mano |
 | `js/iva.js → MAX_DIGITOS` | máximo de cifras del valor (12) | mensajes «Máximo 12 cifras» (los arma app.js) |
 | `js/app.js → LLENADO (1150 ms)`, `PAUSA (150 ms)` | cuánto dura la rueda (≈ 2,5 s con la salida del cargador) | comentario del cargador en `index.html`; README §2 |
 | `js/app.js → DIAS_HISTORIAL (7)`, `MAX_HISTORIAL (1000)` | cuántos días se guardan | comentario de HISTORIAL en `index.html`; README §4 |
 | **v1.2:** `js/app.js → DIAS_HISTORIAL (30)`, `MAX_HISTORIAL (5000)`, `REVISAR (30000 ms)`, `LOTE (200)` **y** `functions/api/_comun.js → DIAS_HISTORIAL (30)`, `MAX_FALLOS (5)`, `BLOQUEO_MS (15 min)`, `MAX_LOTE (200)` | días del historial compartido, cada cuánto se revisa, freno del PIN | **los dos `DIAS_HISTORIAL` deben ser iguales**; comentario de HISTORIAL en `index.html`; README §4 |
+| **v1.3:** `js/app.js → BLOQUES_TURNO` | horas y nombres de los 3 turnos de la hoja impresa y del Excel | README §4 |
 | **v1.2:** Cloudflare → `PIN` y `NOMBRES` | PIN de recepción y la lista de nombres | README §9 (cómo cambiarlos) |
 | `js/app.js → DIAS`, `MESES`, `horaDe()`, `fechaDe()` | cómo se escriben día, fecha y hora en el historial | — |
 | `index.html → .footer-dev` | crédito «JX Enterprise» + enlace + maletín | README §6 |
@@ -182,7 +208,7 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 
 ## `{POR CONFIRMAR}` pendientes
 0. ~~**(v1.2) Los nombres de recepción**~~ ✅ cargados en `NOMBRES` (Production) el 17 dic 2026.
-0. **(v1.2) Permiso de JX para pasar la v1.2 a `main`** (publicarla en la dirección real).
+0. **(v1.2 + v1.3) Permiso de JX para pasar a `main`** (publicarlas en la dirección real).
 1. ~~**Permiso para subir a GitHub**~~ ✅ **Resuelto (visto el 2 dic 2026):** la cuenta activa de `gh` en este equipo es jxenterprise, con permiso de escritura. Antes, con Jampier-Developer, daba 403.
 2. **El repo de GitHub es público:** se recomendó volverlo privado (por la regla de privacidad).
 3. ~~**Cómo publica Cloudflare**~~ ✅ **Resuelto (2 dic 2026):** el proyecto está conectado a GitHub (check «Cloudflare Pages» en cada commit) y se publica solo con cada push a `main`.
@@ -196,6 +222,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 ## 🗓️ Versiones (fecha y hora de Colombia)
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v1.3** | **jue 17 dic 2026, 2:47 p. m.** | Versión en píldora dorada, solo el número. «Imprimir este día» con hoja propia (logo, totales, turnos 6–2/2–10/10–6, total por recepcionista, firmas, hora de impresión). Excel por día y de 30 días. Filtrar por persona, buscar un valor, copiar desde cada línea. Ver «🖨️ Imprimir y herramientas (v1.3)». |
 | **v1.2** | **jue 17 dic 2026, 2:31 p. m.** | Historial **compartido** (D1 + Pages Functions) con PIN de recepción, quién calculó, 30 días sin borrar y cola «sin subir» sin internet; lo viejo de cada equipo se subió como «sin nombre». Se quitó «Borrar historial» y el diálogo de confirmar. Analítica de Cloudflare apagada en el proyecto. Ver «🗄️ Historial compartido (v1.2)». |
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con enlace a https://jx-enterprise.pages.dev/, maletín y brillo sincronizados (ver «✨ Crédito animado»). Se borró `.footer-dev-co`. El nombre viejo de la marca se cambió por «JX Enterprise» en `index.html` (comentario) y en este archivo. JX pidió documentar y subir. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → Calcular → IVA 19 % + Copiar. Rueda de carga al entrar y al calcular (≈ 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. Siempre clara (se borró el modo noche y `tema.js`). Pie «JX Enterprise». Historial por días en desplegables (hoy abierto), 7 días, con cantidad e IVA total por día y hora exacta por cálculo, y animación suave al abrir y cerrar. Probada completa. |

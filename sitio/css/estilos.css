@@ -13,7 +13,7 @@
  *  7 (quitada en la v2: opciones) · 8 resultado · 9 historial ·
  *  10 (quitada en la v2: guía) · 11 pie y crédito · 12 diálogo y aviso ·
  *  13 (quitada en la v1.0: carga de noche) · 14 pantallas más grandes y más chicas ·
- *  15 accesibilidad y movimiento
+ *  15 accesibilidad y movimiento · 16 hoja de impresión (v1.3)
  * ===================================================================== */
 
 /* ---------- 1. Variables y letra ----------
@@ -115,8 +115,14 @@ strong { color: var(--texto-fuerte); }
 }
 .encabezado__logo { width: clamp(200px, 60vw, 270px); height: auto; }
 .encabezado__titulo { margin-top: 16px; font-size: clamp(23px, 6.4vw, 30px); letter-spacing: -.01em; text-wrap: balance; }
-/* versión y fecha de la última actualización, debajo del título */
-.encabezado__version { margin-top: 6px; font-size: 12.5px; color: var(--texto-suave); letter-spacing: .02em; }
+/* versión debajo del título: desde la v1.3 solo el número, en una píldora dorada (pedido de JX) */
+.encabezado__version { margin-top: 10px; }
+.version {
+  display: inline-block; padding: 3px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 750; letter-spacing: .08em; font-variant-numeric: tabular-nums;
+  color: var(--texto-fuerte); background: var(--oro-palido); border: 1px solid var(--oro);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset;
+}
 
 /* ---------- 4. Secciones y tarjetas ---------- */
 main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
@@ -180,6 +186,9 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .boton--primario { color: var(--texto-en-oro); background: var(--boton-oro); border-color: var(--boton-oro-borde); box-shadow: var(--sombra-boton); }
 .boton--secundario { color: var(--texto-fuerte); background: var(--superficie); border-color: var(--linea-2); }
 .boton--ancho { display: flex; width: 100%; min-height: 54px; font-size: 17px; }
+/* v1.3: botón chico (Copiar de cada línea, Imprimir/Excel de cada día, personas): 44 px para el dedo */
+.boton--chico { min-height: 44px; padding: 0 14px; font-size: 14.5px; border-radius: 999px; }
+.boton--chico svg { width: 18px; height: 18px; }
 .enlace {
   display: inline; padding: 4px 2px; border: 0; background: none;
   font-size: 14px; font-weight: 700; color: var(--texto-fuerte);
@@ -247,9 +256,28 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 }
 .historial { list-style: none; margin: 0; padding: 10px; display: grid; gap: 8px; }
 .historial li {
-  display: grid; gap: 1px;
-  padding: 10px 14px; background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 14px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 1px; align-items: center;
+  padding: 10px 10px 10px 14px; background: var(--superficie-2); border: 1px solid var(--linea); border-radius: 14px;
 }
+.historial li > span { grid-column: 1; }
+.historial__copiar { grid-column: 2; grid-row: 1 / span 3; }   /* v1.3: «Copiar» de cada línea, a la derecha */
+/* v1.3: «Imprimir este día» y «Excel», arriba de las líneas de cada día */
+.historial-dia__acciones { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 10px 0; }
+/* v1.3: buscar y filtrar por persona */
+.historial__herramientas { display: grid; gap: 10px; margin-bottom: 12px; }
+.buscar { position: relative; display: flex; align-items: center; }
+.buscar__lupa { position: absolute; left: 14px; width: 20px; height: 20px; color: var(--texto-suave); pointer-events: none; }
+#buscar {
+  display: block; width: 100%; min-width: 0; height: 50px; padding: 0 52px 0 44px;
+  font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--tinta);
+  background: var(--campo); border: 1.5px solid var(--linea-2); border-radius: var(--radio-campo);
+  outline: none; -webkit-appearance: none; appearance: none; transition: border-color .15s, box-shadow .15s;
+}
+#buscar::placeholder { color: var(--texto-suave); opacity: .8; font-weight: 400; }
+#buscar:focus { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(217, 178, 102, .28); }
+.buscar .valor__borrar { right: 3px; }
+.personas { display: flex; flex-wrap: wrap; gap: 8px; }
+.historial__descargar .enlace { display: inline-block; min-height: 44px; padding: 12px 2px; }
 .historial__cobro { font-size: 18px; font-weight: 800; color: var(--texto-fuerte); font-variant-numeric: tabular-nums; }
 .historial__valor { font-size: 14.5px; color: var(--texto); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .historial__meta { font-size: 13.5px; font-weight: 400; color: var(--texto-suave); overflow-wrap: anywhere; }
@@ -402,4 +430,56 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- 16. Hoja de impresión (v1.3) ----------
+   En pantalla no existe. Al tocar «Imprimir este día», app.js la llena y al
+   imprimir se ve SOLO ella: mismo marfil, oro y bronce, logo del hotel,
+   Karla en los títulos de turno, tablas limpias y líneas de firma.
+   Los fondos suaves se imprimen («print-color-adjust: exact»). */
+.hoja { display: none; }
+@media print {
+  @page { margin: 14mm 12mm; }
+  html, body { background: #fff !important; padding: 0 !important; min-height: 0; }
+  body > *:not(.hoja) { display: none !important; }
+  .hoja {
+    display: block; color: var(--texto-fuerte); font-family: var(--sistema); font-size: 10.5pt; line-height: 1.4;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .hoja__cabeza { display: flex; align-items: center; gap: 18px; padding-bottom: 10px; border-bottom: 2px solid var(--oro); }
+  .hoja__logo { width: 46mm; height: auto; flex: none; }
+  .hoja__titulo { font-size: 17pt; font-weight: 800; color: var(--texto-fuerte); }
+  .hoja__sub { font-size: 10pt; color: var(--texto); }
+  .hoja__dia { margin-top: 4px; font-size: 12.5pt; font-weight: 750; color: var(--bronce); }
+  .hoja__resumen { display: flex; gap: 8px; margin: 12px 0 4px; }
+  .hoja__resumen div {
+    flex: 1; padding: 8px 12px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--superficie-2);
+  }
+  .hoja__resumen span { display: block; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .08em; color: var(--texto-suave); }
+  .hoja__resumen strong { font-size: 14pt; font-variant-numeric: tabular-nums; }
+  .hoja__turno { margin-top: 14px; break-inside: auto; }
+  .hoja__subtitulo {
+    display: flex; align-items: baseline; gap: 10px; padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--linea-2);
+    font-family: var(--karla); font-weight: 400; font-size: 10.5pt; letter-spacing: .2em; text-transform: uppercase; color: var(--texto);
+    break-after: avoid;
+  }
+  .hoja__subtitulo span { font-family: var(--sistema); letter-spacing: .02em; text-transform: none; font-size: 9.5pt; color: var(--texto-suave); }
+  .hoja__aclaracion, .hoja__vacio { font-size: 9pt; color: var(--texto-suave); margin: 2px 0 4px; }
+  .hoja__tabla { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .hoja__tabla th {
+    text-align: left; font-size: 8.5pt; font-weight: 750; text-transform: uppercase; letter-spacing: .05em;
+    color: var(--texto-suave); background: var(--oro-palido); padding: 5px 8px;
+  }
+  .hoja__tabla td { padding: 5px 8px; border-bottom: 1px solid var(--linea); }
+  .hoja__tabla tr { break-inside: avoid; }
+  /* el total sale UNA vez, al final (si la tabla se parte, el navegador repetiría el tfoot en cada hoja) */
+  .hoja__tabla tfoot { display: table-row-group; }
+  .hoja__tabla tfoot td { font-weight: 800; border-bottom: 0; border-top: 1.5px solid var(--oro); }
+  .hoja__junto { break-inside: avoid; }                          /* el total por recepcionista no se parte entre hojas */
+  .hoja__tabla .num { text-align: right; white-space: nowrap; }
+  .hoja__tabla em { font-style: normal; color: var(--error); font-size: 8.5pt; }
+  .hoja__firmas { display: flex; gap: 14mm; margin-top: 22mm; break-inside: avoid; }
+  .hoja__firmas div { flex: 1; text-align: center; font-size: 9.5pt; color: var(--texto); }
+  .hoja__firmas span { display: block; border-top: 1px solid var(--texto-fuerte); margin-bottom: 4px; }
+  .hoja__pie { margin-top: 10mm; padding-top: 6px; border-top: 1px solid var(--linea); font-size: 8.5pt; color: var(--texto-suave); text-align: center; }
 }

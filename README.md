@@ -1,6 +1,6 @@
 # Calculadora De IVA Del 19% · Recepción · Hotel Dorado Plaza Bocagrande
 
-**v1.2** · actualizada el **jueves 17 dic 2026, 2:31 p. m.** (hora de Colombia)
+**v1.3** · actualizada el **jueves 17 dic 2026, 2:47 p. m.** (hora de Colombia)
 
 Página para recepción: escribes el valor de la reserva, tocas **Calcular** y te dice **exacto** cuánto es el **IVA (19 %)**, sin calculadora y sin equivocarte. Los puntos de miles se ponen solos mientras escribes (`1.252.600`).
 
@@ -52,7 +52,7 @@ Si el IVA no da exacto, se cobra el **siguiente peso**, para no cobrar nunca de 
 
 Las cuentas se hacen con **números enteros** (no con los decimales de una calculadora), así que el resultado es exacto aunque el valor sea muy grande (hasta 999.999.999.999). Se comprobó contra una referencia exacta en más de 300.000 valores, sin una sola diferencia.
 
-## 4. Copiar e historial compartido (v1.2)
+## 4. Copiar, historial compartido (v1.2) e imprimir (v1.3)
 
 - **Copiar** copia el IVA con puntos (`270.750`).
 - **Entrar, una sola vez por equipo:** la primera vez la página pide el **PIN de recepción** y luego **quién está calculando** (botones con los nombres). Se queda guardado en ese equipo.
@@ -64,6 +64,13 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
   - Cada cálculo muestra el **IVA**, el **valor de la reserva**, la **hora exacta** con segundos y **quién calculó**. Lo que cada equipo tenía guardado antes de la v1.2 se subió una vez como «**sin nombre**».
   - Si el mismo equipo calcula otra vez el mismo valor seguido, solo se actualiza la hora de esa línea.
   - Se guardan los **últimos 30 días** (hoy y los 29 anteriores). **Nadie lo borra desde la web**: así queda constancia si hay un reclamo. Lo más viejo se borra solo.
+- **Herramientas del historial (v1.3):**
+  - **Buscar:** escribe un valor o un IVA (con o sin puntos) y solo quedan las líneas que lo contienen; los días se abren solos y la cabecera dice «N de M cálculos». La ✕ o Escape lo borran.
+  - **Filtrar por persona:** botones con los nombres que tienen cálculos («Todos» para quitar el filtro).
+  - **Copiar desde una línea:** cada cálculo tiene su botón para copiar ese IVA.
+  - **Excel:** cada día tiene «Excel» (descarga ese día) y abajo está «Descargar los 30 días (Excel)». Es un archivo `.csv` que abre Excel: fecha, hora, turno, recepcionista, valor, IVA y estado. Respeta el filtro y la búsqueda.
+- **Imprimir un día (v1.3):** dentro de cada día está **«Imprimir este día»**. La hoja lleva el **logo del hotel**, la fecha, los totales (cálculos, valor de las reservas, IVA), los cálculos **separados por turno** con subtotal, el **total por recepcionista**, las líneas de **firma** («Entregado por» y «Recibido / revisado por») y **cuándo y quién la imprimió**. Para guardarla en PDF, escoge «Guardar como PDF» en la ventana de imprimir.
+  - **Turnos:** Mañana 6:00 a. m.–2:00 p. m. · Tarde 2:00–10:00 p. m. · Noche 10:00 p. m.–6:00 a. m. Como el turno de noche cruza la medianoche, la hoja de un día muestra **la madrugada** (12:00–6:00 a. m., que empezó el día anterior) al principio y **la noche** (10:00 p. m.–12:00 a. m., que sigue al día siguiente) al final, cada una con su nota.
 - **Sin internet:** la calculadora funciona igual. El cálculo queda marcado «**sin subir**» (en rojo) y **se sube solo** cuando vuelve la conexión. (La página sí necesita internet para **abrirse**.)
 
 ## 5. A quién se le cobra el IVA
@@ -77,7 +84,7 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
 ## 6. Diseño: siempre claro
 
 - La página es **siempre clara** (marfil y dorado, el mismo diseño de las otras webs de recepción), de día y de noche. **No tiene modo noche.**
-- Debajo del título sale la **versión** y la fecha y hora de la última actualización (hoy: v1.2).
+- Debajo del título sale la **versión** en una píldora dorada, solo el número (hoy: **v1.3**). La fecha y la hora de cada versión quedan en la tabla «Versiones» de abajo.
 - En el pie: **Diseño y desarrollo: JX Enterprise** con un maletín. «JX Enterprise» y el maletín abren https://jx-enterprise.pages.dev/ en una pestaña nueva.
   - Cada 5 segundos un **brillo** cruza el texto (una vez hacia la izquierda y otra hacia la derecha), y el **maletín se mece** justo cuando el brillo le pasa por encima. Las letras no se mueven.
   - Al pasar el mouse o llegar con el teclado va más rápido. Se pausa si el pie no está en pantalla, y no se anima si el equipo tiene activado «reducir movimiento».
@@ -199,10 +206,11 @@ Letra **Karla** © 2019 The Karla Project Authors, licencia SIL Open Font Licens
 
 ## 15. Versiones
 
-Cada actualización sube la versión (v1.0 → v1.1 → v1.2 …) y se anota aquí, debajo del título de la página y en `CLAUDE.md`, con la fecha y la hora.
+Cada actualización sube la versión (v1.0 → v1.1 → v1.2 …) y se anota aquí y en `CLAUDE.md` con la fecha y la hora; debajo del título de la página va solo el número (desde la v1.3).
 
 | Versión | Fecha y hora (Colombia) | Qué cambió |
 |---|---|---|
+| **v1.3** | **jue 17 dic 2026, 2:47 p. m.** | Versión en **píldora dorada**, solo el número. **Imprimir un día** con hoja de diseño propio: logo, totales, cálculos **por turno** (6–2, 2–10, 10–6), **total por recepcionista**, **firmas** y hora de impresión. **Excel** por día y de los 30 días. **Filtrar por persona**, **buscar un valor** y **copiar** desde cada línea. |
 | **v1.2** | **jue 17 dic 2026, 2:31 p. m.** | **Historial compartido** entre todos los equipos (base D1 de Cloudflare) con **PIN de recepción** (5 fallos = 15 min bloqueado) y **quién calculó** en cada línea. **30 días**, sin «Borrar historial». **Sin internet** queda «sin subir» y se sube solo. Lo que cada equipo tenía se subió una vez como «sin nombre». Se apagó la analítica de Cloudflare. |
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con **enlace** a la web de JX Enterprise, **maletín** dorado y **brillo** que va y viene. No cambió nada más de la página. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → **Calcular** → **IVA 19 %** + **Copiar**. Rueda de carga al entrar y al calcular (unos 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. **Siempre clara** (se eliminó el modo noche). Pie «JX Enterprise». **Historial por días** en desplegables (hoy abierto, los demás cerrados) con cantidad de cálculos, IVA total del día y hora exacta, guardado 7 días y con animación suave al abrir y cerrar. |
