@@ -2,7 +2,7 @@
 
 Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.** Arriba está lo **VIGENTE**. Abajo del todo, en «📜 HISTORIA», queda sin cambios todo lo que se hizo antes de la v1.0.
 
-> **Versión actual: v1.1** · actualizada el **miércoles 2 dic 2026, 9:27 a. m.** (hora de Colombia).
+> **Versión actual: v1.2** · actualizada el **jueves 17 dic 2026, 2:31 p. m.** (hora de Colombia). Historial **compartido** (D1 + PIN). Ver «🗄️ Historial compartido (v1.2)».
 > Publicada en **https://calculador-iva-dorado-bg.pages.dev/** · Repo: **https://github.com/jxenterprise/iva-dorado-bg** (rama `main`).
 
 ## 🔢 REGLA DE VERSIONES (pedido de JX, 26 nov 2026)
@@ -13,7 +13,7 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
   3. `CLAUDE.md` → la línea «Versión actual» de arriba y «🗓️ Versiones» (qué cambió y por qué).
 
 ## De qué trata (v1.0)
-- **Qué es:** herramienta interna de **una sola pantalla** (HTML + CSS + JS, sin servidor ni librerías). Recepción escribe el **valor de la reserva**, toca **Calcular** y la web da el **IVA del 19 %**, sin calculadora y sin equivocarse. Pedido de JX: «si lo hacemos mal nos toca pagar a nosotros el restante». Después JX lo dejó en: «solo quiero sacar el IVA del precio de la reserva… más nada».
+- **Qué es:** herramienta interna de **una sola pantalla** (HTML + CSS + JS, sin librerías; **desde la v1.2 con un servidor pequeño**: Pages Functions en `functions/api/` + base **D1**, solo para el historial compartido). Recepción escribe el **valor de la reserva**, toca **Calcular** y la web da el **IVA del 19 %**, sin calculadora y sin equivocarse. Pedido de JX: «si lo hacemos mal nos toca pagar a nosotros el restante». Después JX lo dejó en: «solo quiero sacar el IVA del precio de la reserva… más nada».
 - **Para quién:** recepción del Hotel Dorado Plaza **Bocagrande** (Cartagena). JX («Bro jx») y sus compañeros.
 - **Cuenta:** IVA = valor × 19 %. Ej.: 1.425.000 → **270.750**. Si trae centavos, se cobra el **siguiente peso**: 1.252.601 × 19 % = 237.994,19 → **237.995** (nunca se cobra de menos).
 - **Título:** «Calculadora De IVA Del 19%». El «19%» lo pone `app.js` desde `TARIFA`, junto y sin espacio, como lo escribió JX.
@@ -29,11 +29,38 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - Validar los datos con fuentes web actuales antes de afirmarlos (sobre todo lo tributario: la tarifa).
 - **Privacidad (regla de JX para sus herramientas internas):** `meta robots noindex, nofollow, noarchive, nosnippet, noimageindex` + `meta referrer no-referrer`; **sin** `robots.txt`, `sitemap.xml`, `llms.txt`, Open Graph, `description`, `canonical`, JSON-LD, `_headers`, `404.html`, páginas legales ni banner de cookies (no hay cookies ni analítica).
 - **Archivos:** solo html, css, js, img + `README.md` + `CLAUDE.md`. Los documentos van **fuera** de `sitio/`. Las pruebas no se entregan; las capturas y los scripts de prueba van en la carpeta temporal, **nunca dentro de `sitio/`**.
-- Las cuentas se hacen solo en el navegador; **nada se envía a internet**.
+- Las cuentas se hacen solo en el navegador. ~~Nada se envía a internet~~ → **desde la v1.2 (aprobado por JX el 17 dic 2026)** al servidor solo va, para el historial compartido: valor, hora, quién calculó (y el PIN en la cabecera). Nunca datos del huésped.
+- **Archivos (v1.2):** además de lo de arriba, `functions/api/*.js` (el servidor; fuera de `sitio/`, no se publica como archivo). Las tablas de la base las crea el propio código (`_comun.js → ESQUEMA`), para no dejar un `.sql` suelto. **No usar `wrangler.toml`**: el proyecto se configura desde el panel de Cloudflare, y un `wrangler.toml` lo reemplazaría.
+- **Push (v1.2):** el trabajo de Claude en la nube va a la rama `claude/amazing-dijkstra-nppnw6` (vista previa en Cloudflare con la base de **pruebas**). A `main` solo se pasa con el permiso de JX.
 - **GitHub:** se trabaja en esta carpeta local, que está enlazada a `origin` = `jxenterprise/iva-dorado-bg`, rama `main`. Se hace **commit** de cada cambio, pero el **push solo se hace cuando JX da el permiso** al final.
 - **Ver la web mientras se edita:** se sirve `sitio/` con `python -m http.server 8765` y JX la ve **dentro de VS Code** con Ctrl+Shift+P → «Simple Browser: Show» → `http://localhost:8765/`.
 - ⚠️ **No abrir archivos en el editor de JX** (`code -r archivo`) mientras se edita. El 26 nov 2026 se coló la palabra «creo » al inicio de `app.js` mientras JX escribía su mensaje, y eso rompió la página. Se detectó con la prueba y se arregló.
 - Si el proxy devuelve 403: no reintentar ni rodearlo; reportar el host bloqueado.
+
+## 🗄️ Historial compartido (v1.2, 17 dic 2026)
+**Pedido de JX:** «se la implementamos en vivo… una D1 o mejor una Supabase? e historial que funcione». Respuestas de JX (AskUserQuestion, todas «Dame lo mejor» salvo el PIN):
+| Decisión | Motivo |
+|---|---|
+| **D1 de Cloudflare** (no Supabase) | La web ya está en Pages y Turnos y el Editador de reservas ya usan D1. Supabase gratis se pausa tras 1 semana sin uso y deja la clave en la página. |
+| **PIN de recepción** = el que dio JX por el chat (está **solo** como secreto `PIN` en Cloudflare, nunca en el repo). **5 fallos por IP → 15 min bloqueado** | JX: «PIN de recepción» y «te lo paso por aquí». El PIN es corto (4 cifras), por eso el freno. Ojo: todo el hotel sale por la misma IP; un bloqueo frena a todos 15 min (la calculadora sigue y lo pendiente se sube después). |
+| **Quién calculó** en cada línea, de una **lista fija** (variable `NOMBRES`), escogido una vez por equipo; «Cambiar» arriba del valor | JX: «Nombre de quien calculó» + «Lista fija». **Los nombres están `{POR CONFIRMAR}`**: JX aún no los pasó; mientras tanto, «Seguir» = «sin nombre». |
+| **30 días**, **sin «Borrar historial»** (se quitó el botón y `confirmar()`/`#dlg-confirmar`) | JX: «30 días, sin borrar»: constancia ante reclamos. Lo viejo lo borra el servidor en cada envío. |
+| **Sin internet:** la línea queda `p: true` («sin subir», rojo) y se sube sola (cada 30 s, al volver la red, al volver a la pestaña). **Lo que cada equipo tenía (v1.1, sin `id`) se sube una vez como «sin nombre»** | JX: «Guardar y subir después». |
+| **Analítica apagada** (`web_analytics_tag` = null en el proyecto) | JX: «Quitarla». Se había activado el 17 dic 2026 ~00:01 (Col) en TODAS sus webs del hotel; solo se quitó aquí. Las demás siguen con analítica (se le avisó a JX). |
+
+**Cómo funciona:**
+- **Cloudflare (cuenta de JX):** D1 `calculador-iva-db` (id `742686ff-65bb-4331-82ce-c5bff4f5d938`) en **Production** y `calculador-iva-db-pruebas` (id `79fcc265-68df-4ea2-8cb2-11fec986f73f`) en **Preview**, las dos con binding `DB`. Variables: `PIN` (secreto, en las dos) · `NOMBRES` (Preview: «Ana Prueba, Luis Prueba»; Production: `{POR CONFIRMAR}`). Cambiar una variable exige volver a publicar (Retry deployment).
+- **API** (`functions/api/`): `POST /api/entrar` → `{ nombres }` · `GET /api/historial[?desde=ms]` → `{ lineas:[{id,t,v,i,n}], hasta, inicio, nombres }` · `POST /api/historial {lineas:[{id,t,v,nombre}]}` → `{ guardados, rechazados, hasta }`. Todas con cabecera `X-Pin`. El servidor **recalcula el IVA** con `sitio/js/iva.js` (importado: la tarifa sigue en un solo lugar), rechaza nombres fuera de `NOMBRES` (salvo '') y valores fuera de 1…999.999.999.999, ignora lo de más de 30 días y lo de más de 10 min en el futuro. Respuestas con `Cache-Control: no-store` y `X-Robots-Tag: noindex`.
+- **Tablas:** `calculos (id PK, t, v, i, nombre, cambiado)` con índices en `t` y `cambiado` · `intentos (ip PK, fallos, desde)`.
+- **Lecturas baratas:** al abrir se bajan los 30 días; después solo `?desde=cursor` (filas con `cambiado >=`), para no gastar el límite gratis de D1 (5 M filas leídas/día; desde sep-2026 se corta al pasarlo).
+- **Página** (`app.js`): módulos nuevos 9 «Servidor» (`api`, `subirPendientes`, `bajar`, `sincronizar`) y 10 «Entrar» (`acceso`, `abrirAcceso`, `pintarNombres`, `pintarQuien`). `localStorage`: `iva-dp-bg:historial` (copia + pendientes), `iva-dp-bg:acceso` ({pin, nombre, nombres}), `iva-dp-bg:cursor`, `iva-dp-bg:ultimo` ({id, v}: mismo valor seguido del mismo equipo = misma línea, misma `id`). 401 → «El PIN cambió» y se pide de nuevo.
+- **Diseño:** sin componentes nuevos de otro estilo: el diálogo «Entrar» es `.dialogo` + `.campo__etiqueta` + `.acceso__pin` (copia del `#valor`, 58 px) + `.boton--primario/--secundario`; «Calcula: X · Cambiar» es `.nota` + `.enlace`; «sin subir» es `.historial__pendiente` (`--error`).
+
+### Pruebas v1.2 (17 dic 2026, Wrangler 4.175 `pages dev` con D1 local + Chromium/Playwright, 2 equipos)
+- **API (curl):** PIN bueno/malo, «quedan N», bloqueo a los 5 fallos (429 aun con el PIN bueno), IVA recalculado (1.425.000 → 270.750), nombre fuera de lista rechazado, lo de hace 40 días ignorado. `functions/` no se sirve como archivo.
+- **Navegador (30 comprobaciones, 0 fallos):** pide PIN después de la rueda; Esc no cierra la primera vez; «PIN incorrecto. Te quedan 4 intentos.»; nombres como botones; historial viejo (v1.1) subido como «sin nombre» y lo de 40 días no; calcular sube con el nombre; mismo valor seguido = 1 línea; equipo B ve lo de A y A ve lo de B al revisar; sin internet → «sin subir» + nota, y al volver se sube solo; «Cambiar» con Cancelar/Esc; otro recepcionista con el mismo valor = línea nueva; PIN cambiado → «El PIN cambió» (se arregló que el aviso se borraba al terminar la rueda); 300/360/768/1440 px sin scroll de lado; botones ≥ 44 px; consola sin errores (salvo los 401 y «sin internet» provocados a propósito).
+- **axe-core 4.10 (WCAG 2.2 AA + buenas prácticas):** 0 problemas (diálogo PIN, diálogo nombres, página con historial).
+- **No probado:** Safari/Firefox; la vista previa real en Cloudflare se revisa después del push.
 
 ## 🖼️ REGLA DE IMÁGENES — SIEMPRE WebP
 Todas las imágenes de este proyecto van en **WebP**, sin excepción. Cualquier foto nueva que JX entregue (JPG, PNG, HEIC, capturas, lo que sea) se **convierte a WebP de inmediato** antes de meterla al proyecto, conservando resolución y calidad originales, y se guarda en `img/`. Nunca dejar JPG/PNG en el proyecto ni entregar copias de respaldo en otros formatos.
@@ -90,6 +117,8 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 | `js/iva.js → MAX_DIGITOS` | máximo de cifras del valor (12) | mensajes «Máximo 12 cifras» (los arma app.js) |
 | `js/app.js → LLENADO (1150 ms)`, `PAUSA (150 ms)` | cuánto dura la rueda (≈ 2,5 s con la salida del cargador) | comentario del cargador en `index.html`; README §2 |
 | `js/app.js → DIAS_HISTORIAL (7)`, `MAX_HISTORIAL (1000)` | cuántos días se guardan | comentario de HISTORIAL en `index.html`; README §4 |
+| **v1.2:** `js/app.js → DIAS_HISTORIAL (30)`, `MAX_HISTORIAL (5000)`, `REVISAR (30000 ms)`, `LOTE (200)` **y** `functions/api/_comun.js → DIAS_HISTORIAL (30)`, `MAX_FALLOS (5)`, `BLOQUEO_MS (15 min)`, `MAX_LOTE (200)` | días del historial compartido, cada cuánto se revisa, freno del PIN | **los dos `DIAS_HISTORIAL` deben ser iguales**; comentario de HISTORIAL en `index.html`; README §4 |
+| **v1.2:** Cloudflare → `PIN` y `NOMBRES` | PIN de recepción y la lista de nombres | README §9 (cómo cambiarlos) |
 | `js/app.js → DIAS`, `MESES`, `horaDe()`, `fechaDe()` | cómo se escriben día, fecha y hora en el historial | — |
 | `index.html → .footer-dev` | crédito «JX Enterprise» + enlace + maletín | README §6 |
 | `css/estilos.css → --jx-*` (sección 1) y `jx-*` (sección 11) | colores y tiempos del crédito animado | «✨ Crédito animado» de este archivo |
@@ -151,6 +180,8 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 - No se repitió axe-core ni se probó en Safari o Firefox.
 
 ## `{POR CONFIRMAR}` pendientes
+0. **(v1.2) Los nombres de recepción** para `NOMBRES` (Production). Sin ellos, cada equipo «Sigue» como «sin nombre».
+0. **(v1.2) Permiso de JX para pasar la v1.2 a `main`** (publicarla en la dirección real).
 1. ~~**Permiso para subir a GitHub**~~ ✅ **Resuelto (visto el 2 dic 2026):** la cuenta activa de `gh` en este equipo es jxenterprise, con permiso de escritura. Antes, con Jampier-Developer, daba 403.
 2. **El repo de GitHub es público:** se recomendó volverlo privado (por la regla de privacidad).
 3. ~~**Cómo publica Cloudflare**~~ ✅ **Resuelto (2 dic 2026):** el proyecto está conectado a GitHub (check «Cloudflare Pages» en cada commit) y se publica solo con cada push a `main`.
@@ -164,6 +195,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 ## 🗓️ Versiones (fecha y hora de Colombia)
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v1.2** | **jue 17 dic 2026, 2:31 p. m.** | Historial **compartido** (D1 + Pages Functions) con PIN de recepción, quién calculó, 30 días sin borrar y cola «sin subir» sin internet; lo viejo de cada equipo se subió como «sin nombre». Se quitó «Borrar historial» y el diálogo de confirmar. Analítica de Cloudflare apagada en el proyecto. Ver «🗄️ Historial compartido (v1.2)». |
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con enlace a https://jx-enterprise.pages.dev/, maletín y brillo sincronizados (ver «✨ Crédito animado»). Se borró `.footer-dev-co`. El nombre viejo de la marca se cambió por «JX Enterprise» en `index.html` (comentario) y en este archivo. JX pidió documentar y subir. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → Calcular → IVA 19 % + Copiar. Rueda de carga al entrar y al calcular (≈ 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. Siempre clara (se borró el modo noche y `tema.js`). Pie «JX Enterprise». Historial por días en desplegables (hoy abierto), 7 días, con cantidad e IVA total por día y hora exacta por cálculo, y animación suave al abrir y cerrar. Probada completa. |
 | (antes de v1.0) | 26 nov 2026, en la mañana | Versión inicial: 2 casos (Solo IVA / Alojamiento + IVA), Colombiano/Extranjero, guía, modo noche negro, historial de 24 h. Después hubo un paso intermedio («v2» en la historia de abajo) que se convirtió en la v1.0. |

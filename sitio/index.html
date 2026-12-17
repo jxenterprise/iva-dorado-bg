@@ -54,7 +54,7 @@
     <img class="encabezado__logo" src="img/logo-dorado-plaza-recepcion-bocagrande.webp" width="1200" height="878"
          alt="Dorado Plaza · Recepción · Hotel Dorado Plaza · Bocagrande" fetchpriority="high">
     <h1 class="encabezado__titulo">Calculadora De IVA Del <span class="tarifa tarifa--junta">19%</span></h1>
-    <p class="encabezado__version">v1.1 · Actualizada el miércoles 2 dic 2026, 9:27&nbsp;a.&nbsp;m.</p>
+    <p class="encabezado__version">v1.2 · Actualizada el jueves 17 dic 2026, 2:31&nbsp;p.&nbsp;m.</p>
   </header>
 
   <main id="contenido">
@@ -68,6 +68,9 @@
          =========================================================== -->
     <section class="seccion" id="calcular" aria-label="Calcular el IVA">
       <div class="tarjeta calculadora">
+        <!-- v1.2: quién está calculando en este equipo (sale en cada línea del historial compartido) -->
+        <p class="nota calculadora__quien" id="quien" hidden>Calcula: <strong id="quien-nombre"></strong>
+          · <button type="button" class="enlace" id="btn-cambiar-nombre">Cambiar</button></p>
 
         <div class="campo valor">
           <label class="campo__etiqueta" for="valor">Valor de la reserva</label>
@@ -98,19 +101,20 @@
     </section>
 
     <!-- ===========================================================
-         SECCIÓN: HISTORIAL
-         Qué es: los cálculos de los últimos 7 días, solo en este equipo,
-         agrupados POR DÍA en desplegables (<details>): el de hoy abierto,
-         los días anteriores cerrados. Cada día dice cuántos cálculos hubo
-         y el IVA total. Se guarda uno cada vez que se toca «Calcular» o Enter.
-         Depende de: «Historial» en app.js
+         SECCIÓN: HISTORIAL (COMPARTIDO desde la v1.2)
+         Qué es: los cálculos de los últimos 30 días de TODOS los equipos de
+         recepción (base D1 en Cloudflare, con PIN), agrupados POR DÍA en
+         desplegables (<details>): el de hoy abierto, los anteriores cerrados.
+         Cada día dice cuántos cálculos hubo y el IVA total; cada línea, quién
+         calculó. Nadie lo borra desde la web: lo de más de 30 días se va solo.
+         Sin internet, el cálculo queda «sin subir» y se sube solo al volver.
+         Depende de: «Historial» y «Servidor» en app.js; functions/api/
          =========================================================== -->
     <section class="seccion" id="historial" aria-labelledby="historial-titulo">
       <h2 class="seccion__titulo" id="historial-titulo">Historial</h2>
       <p class="nota" id="historial-vacio">Aún no hay cálculos.</p>
       <div class="historial-dias" id="lista-historial"></div>
-      <p class="historial__nota" id="historial-nota" hidden>
-        <button type="button" class="enlace enlace--peligro" id="btn-borrar-historial">Borrar historial</button></p>
+      <p class="nota historial__nota" id="historial-nota" hidden></p>
     </section>
   </main>
 
@@ -132,13 +136,32 @@
     </p>
   </footer>
 
-  <!-- DIÁLOGO: CONFIRMAR (para «Borrar historial»; reemplaza al confirm() del navegador) -->
-  <dialog class="dialogo" id="dlg-confirmar" aria-labelledby="conf-texto">
+  <!-- ===========================================================
+       DIÁLOGO: ENTRAR (v1.2) — la primera vez en cada equipo:
+       1) el PIN de recepción (lo revisa el servidor; 5 fallos = 15 min
+          de bloqueo) y 2) quién está calculando (la lista de nombres sale
+          de la variable NOMBRES del proyecto en Cloudflare).
+       «Cambiar» (arriba del valor) vuelve a abrir el paso 2.
+       Depende de: «Entrar» en app.js; functions/api/entrar.js
+       =========================================================== -->
+  <dialog class="dialogo" id="dlg-acceso" aria-labelledby="acceso-titulo">
     <div class="dialogo__caja">
-      <p class="dialogo__texto" id="conf-texto"></p>
-      <div class="dialogo__botones">
-        <button type="button" class="boton boton--primario" id="conf-si">Sí</button>
-        <button type="button" class="boton boton--secundario" id="conf-no">Cancelar</button>
+      <div id="acceso-pin">
+        <p class="dialogo__texto" id="acceso-titulo">Historial de recepción</p>
+        <form class="campo" id="form-pin" novalidate>
+          <label class="campo__etiqueta" for="pin">PIN de recepción</label>
+          <input type="password" id="pin" class="acceso__pin" inputmode="numeric" autocomplete="off" maxlength="12"
+                 enterkeyhint="go" aria-describedby="pin-aviso">
+          <p class="valor__aviso" id="pin-aviso" role="alert" hidden></p>
+          <button type="submit" class="boton boton--primario boton--ancho acceso__entrar" id="btn-entrar">Entrar</button>
+        </form>
+        <p class="nota">Se pide una sola vez en este equipo.</p>
+      </div>
+      <div id="acceso-nombres" hidden>
+        <p class="dialogo__texto" id="acceso-pregunta">¿Quién está calculando?</p>
+        <div class="acceso__nombres" id="lista-nombres"></div>
+        <p class="nota" id="nombres-nota" hidden></p>
+        <button type="button" class="boton boton--secundario boton--ancho acceso__cancelar" id="btn-nombre-cancelar" hidden>Cancelar</button>
       </div>
     </div>
   </dialog>

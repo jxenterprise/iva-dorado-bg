@@ -162,6 +162,9 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 }
 .valor__borrar svg { width: 22px; height: 22px; }
 .valor__aviso { margin-top: 8px; font-size: 14px; font-weight: 650; color: var(--error); }
+/* v1.2: «Calcula: Nombre · Cambiar», arriba del valor */
+.calculadora__quien { margin: -4px 0 10px; }
+.calculadora__quien .enlace { display: inline-block; min-height: 44px; padding: 12px 2px; margin: -12px 0; }   /* fácil de tocar sin agrandar la línea */
 
 /* ---------- 6. Botones ---------- */
 .boton {
@@ -250,8 +253,9 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .historial__cobro { font-size: 18px; font-weight: 800; color: var(--texto-fuerte); font-variant-numeric: tabular-nums; }
 .historial__valor { font-size: 14.5px; color: var(--texto); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .historial__meta { font-size: 13.5px; font-weight: 400; color: var(--texto-suave); overflow-wrap: anywhere; }
-.historial__nota { margin-top: 4px; }
-.historial__nota .enlace { display: inline-block; min-height: 44px; padding: 12px 2px; }   /* fácil de tocar en el celular */
+.historial__nota { margin-top: 12px; }
+/* v1.2: cálculo hecho sin internet que todavía no llega a la base (se sube solo) */
+.historial__pendiente { font-weight: 700; color: var(--error); }
 
 /* ---------- 11. Pie y crédito de JX Enterprise ---------- */
 .pie { max-width: 640px; margin: 34px auto 0; padding: 4px 16px 10px; text-align: center; border-top: 1px solid var(--linea); }
@@ -343,6 +347,21 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .dialogo__texto { font-size: 16px; color: var(--texto-fuerte); margin-bottom: 16px; }
 .dialogo__botones { display: flex; flex-wrap: wrap; gap: 8px; }
 .dialogo__botones .boton { flex: 1 1 140px; }
+.dialogo .nota { margin-top: 10px; }
+/* v1.2: diálogo «Entrar» (PIN de recepción y quién calcula) — mismo campo y botones de la calculadora */
+.acceso__pin {
+  display: block; width: 100%; height: 58px; padding: 0 16px;
+  font-size: 26px; font-weight: 750; letter-spacing: .3em; font-variant-numeric: tabular-nums;
+  color: var(--tinta); background: var(--campo);
+  border: 1.5px solid var(--linea-2); border-radius: var(--radio-campo);
+  outline: none; -webkit-appearance: none; appearance: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.acceso__pin:focus { border-color: var(--oro); box-shadow: 0 0 0 4px rgba(217, 178, 102, .28); }
+.acceso__entrar { margin-top: 12px; }
+.acceso__nombres { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
+.acceso__nombres .boton { width: 100%; }
+.acceso__cancelar { margin-top: 12px; }
 .aviso {
   position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60;
   transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
