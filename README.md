@@ -1,6 +1,6 @@
 # Calculadora De IVA Del 19% · Recepción · Hotel Dorado Plaza Bocagrande
 
-**v1.3** · actualizada el **jueves 17 dic 2026, 2:47 p. m.** (hora de Colombia)
+**v1.4** · actualizada el **jueves 17 dic 2026, 3:07 p. m.** (hora de Colombia)
 
 Página para recepción: escribes el valor de la reserva, tocas **Calcular** y te dice **exacto** cuánto es el **IVA (19 %)**, sin calculadora y sin equivocarte. Los puntos de miles se ponen solos mientras escribes (`1.252.600`).
 
@@ -55,10 +55,13 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
 ## 4. Copiar, historial compartido (v1.2) e imprimir (v1.3)
 
 - **Copiar** copia el IVA con puntos (`270.750`).
-- **Entrar, una sola vez por equipo:** la primera vez la página pide el **PIN de recepción** y luego **quién está calculando** (botones con los nombres). Se queda guardado en ese equipo.
-  - Arriba del valor sale «**Calcula:** Nombre · **Cambiar**». En el cambio de turno, toca **Cambiar** y escoge tu nombre.
+- **Entrar (v1.4):** al abrir, la página muestra **solo la pantalla «Entrar»** (logo, título y el PIN). La calculadora y el historial no se ven ni se pueden usar hasta entrar.
+  - Si el PIN está **mal**, sale una ventana con una **X roja que da una vuelta**: «PIN incorrecto · Te quedan N intentos» y el botón **Intentar otra vez**.
+  - Si el PIN está **bien**, pasa a **«¿Quién está calculando?»** (botones con los nombres). **Sin escoger un nombre no se entra.**
+  - Arriba del valor sale «**Calcula:** Nombre · **Salir**». Ya **no** se puede cambiar de nombre desde ahí: para cambiar de persona se toca **Salir** y se entra otra vez.
+  - **La sesión se cierra sola a los 5 minutos sin uso** (sin tocar, escribir ni hacer clic). Entonces hay que poner **otra vez el PIN y el nombre**. Así nadie queda calculando con el nombre de otro. Lo que estaba «sin subir» no se pierde: se sube al entrar otra vez.
   - Si alguien se equivoca de PIN **5 veces**, ese internet queda **bloqueado 15 minutos** (también para los demás equipos del hotel, porque salen por la misma conexión). Mientras tanto la calculadora sigue funcionando y lo que se calcule se sube después.
-  - Si se cambia el PIN, cada equipo lo vuelve a pedir solo.
+  - Si se cambia el PIN, cada equipo lo vuelve a pedir solo (y después el nombre).
 - **Historial compartido:** cada vez que tocas **Calcular** el cálculo se guarda en la base de datos del hotel (D1 de Cloudflare) y lo ven **todos los equipos** que entraron con el PIN. Los otros equipos lo ven en menos de 30 segundos.
   - Se ordena **por días**, cada día en su **desplegable**: el de **hoy** abierto, los anteriores cerrados. La cabecera dice el día, **cuántos cálculos** y el **IVA total**.
   - Cada cálculo muestra el **IVA**, el **valor de la reserva**, la **hora exacta** con segundos y **quién calculó**. Lo que cada equipo tenía guardado antes de la v1.2 se subió una vez como «**sin nombre**».
@@ -84,7 +87,7 @@ Las cuentas se hacen con **números enteros** (no con los decimales de una calcu
 ## 6. Diseño: siempre claro
 
 - La página es **siempre clara** (marfil y dorado, el mismo diseño de las otras webs de recepción), de día y de noche. **No tiene modo noche.**
-- Debajo del título sale la **versión** en una píldora dorada, solo el número (hoy: **v1.3**). La fecha y la hora de cada versión quedan en la tabla «Versiones» de abajo.
+- Debajo del título sale la **versión** en una píldora dorada, solo el número (hoy: **v1.4**). La fecha y la hora de cada versión quedan en la tabla «Versiones» de abajo.
 - En el pie: **Diseño y desarrollo: JX Enterprise** con un maletín. «JX Enterprise» y el maletín abren https://jx-enterprise.pages.dev/ en una pestaña nueva.
   - Cada 5 segundos un **brillo** cruza el texto (una vez hacia la izquierda y otra hacia la derecha), y el **maletín se mece** justo cuando el brillo le pasa por encima. Las letras no se mueven.
   - Al pasar el mouse o llegar con el teclado va más rápido. Se pausa si el pie no está en pantalla, y no se anima si el equipo tiene activado «reducir movimiento».
@@ -211,6 +214,7 @@ Cada actualización sube la versión (v1.0 → v1.1 → v1.2 …) y se anota aqu
 
 | Versión | Fecha y hora (Colombia) | Qué cambió |
 |---|---|---|
+| **v1.4** | **jue 17 dic 2026, 3:07 p. m.** | **«Entrar» en pantalla sola** (ya no una ventana encima de la calculadora; sin PIN no se calcula). **PIN malo → ventana con X roja que gira.** Con el PIN bueno **siempre** se escoge el nombre. Se quitó «Cambiar»; ahora hay **«Salir»**. **La sesión se cierra sola a los 5 minutos sin uso** y pide PIN y nombre otra vez. |
 | **v1.3** | **jue 17 dic 2026, 2:47 p. m.** | Versión en **píldora dorada**, solo el número. **Imprimir un día** con hoja de diseño propio: logo, totales, cálculos **por turno** (6–2, 2–10, 10–6), **total por recepcionista**, **firmas** y hora de impresión. **Excel** por día y de los 30 días. **Filtrar por persona**, **buscar un valor** y **copiar** desde cada línea. |
 | **v1.2** | **jue 17 dic 2026, 2:31 p. m.** | **Historial compartido** entre todos los equipos (base D1 de Cloudflare) con **PIN de recepción** (5 fallos = 15 min bloqueado) y **quién calculó** en cada línea. **30 días**, sin «Borrar historial». **Sin internet** queda «sin subir» y se sube solo. Lo que cada equipo tenía se subió una vez como «sin nombre». Se apagó la analítica de Cloudflare. |
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con **enlace** a la web de JX Enterprise, **maletín** dorado y **brillo** que va y viene. No cambió nada más de la página. |

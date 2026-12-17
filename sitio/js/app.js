@@ -481,8 +481,7 @@
   /** Si el servidor dice que el PIN ya no sirve, se pide de nuevo. Devuelve true si hubo que pedirlo. */
   function pinRechazado(r) {
     if (r.estado !== 401) { return false; }
-    acceso.pin = ''; guardar('acceso', acceso);
-    abrirAcceso('pin', 'El PIN cambió. Escribe el nuevo PIN de recepción.');
+    cerrarSesion('El PIN cambió. Escribe el nuevo PIN de recepción.');
     return true;
   }
   function subirPendientes() {
@@ -553,66 +552,119 @@
   }
 
   /* ================================================================
-   * 10) ENTRAR — la primera vez en cada equipo: el PIN de recepción y
-   *     quién está calculando. Se guarda en el equipo («iva-dp-bg:acceso»).
-   *     El PIN lo revisa el servidor (5 fallos → 15 minutos bloqueado).
-   *     «Cambiar» (arriba del valor) abre solo la parte de los nombres.
+   * 10) ENTRAR — el PIN de recepción y quién está calculando, en una
+   *     PANTALLA SOLA (#entrada): mientras se ve, la calculadora y el
+   *     historial (#contenido) están escondidos, así que nadie calcula sin
+   *     entrar. Se guarda en el equipo («iva-dp-bg:acceso»).
+   *   · El PIN lo revisa el servidor (5 fallos → 15 minutos bloqueado).
+   *     Si está mal, sale la ventana «PIN incorrecto» con la X roja.
+   *   · Con el PIN bueno SIEMPRE se pasa a «¿Quién está calculando?», y sin
+   *     escoger un nombre no se entra. Ya no hay «Cambiar» (v1.4, JX).
+   *   · SESIÓN: se cierra sola a los 5 minutos SIN USO (sin tocar, escribir
+   *     ni hacer clic), o con «Salir». Entonces se borran PIN y nombre del
+   *     equipo y se piden otra vez. Así nadie queda calculando con el
+   *     nombre de otro. (Respuestas de JX: «5 min sin usarla», «PIN y
+   *     nombre otra vez», «Salir».)
+   *   ZONA EDITABLE · SESION_MS: minutos sin uso antes de cerrar la sesión.
+   *   (El texto «5 minutos» de la pantalla está en index.html.)
    * ================================================================ */
+  var SESION_MS = 5 * 60 * 1000;
   var acceso = (function () {
     var a = leer('acceso', {}) || {};
-    return {
+    var x = {
       pin: typeof a.pin === 'string' ? a.pin : '',
       nombre: typeof a.nombre === 'string' ? a.nombre : '',
-      nombres: Array.isArray(a.nombres) ? a.nombres.filter(function (n) { return typeof n === 'string'; }) : []
+      nombres: Array.isArray(a.nombres) ? a.nombres.filter(function (n) { return typeof n === 'string'; }) : [],
+      uso: typeof a.uso === 'number' ? a.uso : 0        // última vez que alguien usó la web (ms)
     };
+    // al abrir: si pasaron 5 minutos sin uso (o es una sesión de antes de la v1.4), se pide todo otra vez
+    if (x.pin && !(Date.now() - x.uso < SESION_MS)) { x.pin = ''; x.nombre = ''; }
+    return x;
   })();
   function pintarQuien() {
     $('#quien').hidden = !acceso.pin;
     $('#quien-nombre').textContent = acceso.nombre || 'sin nombre';
   }
   function avisoPin(texto) { var p = $('#pin-aviso'); p.textContent = texto || ''; p.hidden = !texto; }
-  /** Abre el diálogo en el paso «pin» o «nombres». «mensaje» sale en rojo arriba del PIN. */
-  function abrirAcceso(paso, mensaje) {
-    var dlg = $('#dlg-acceso');
+  function mensajeAcceso(texto) { var p = $('#acceso-mensaje'); p.textContent = texto || ''; p.hidden = !texto; }
+  /** ¿Se está viendo la pantalla «Entrar»? */
+  function entrando() { return !$('#entrada').hidden; }
+  /** Muestra la pantalla «Entrar» en el paso «pin» o «nombres». «mensaje» sale arriba del PIN.
+   *  «sinFoco»: al abrir la página, el foco se pone cuando termina la rueda. */
+  function abrirAcceso(paso, mensaje, sinFoco) {
+    $('#entrada-titulo').textContent = paso === 'pin' ? 'Entrar' : 'Quién calcula';
     $('#acceso-pin').hidden = paso !== 'pin';
     $('#acceso-nombres').hidden = paso !== 'nombres';
-    if (paso === 'pin') { $('#pin').value = ''; avisoPin(mensaje); }
+    if (paso === 'pin') { $('#pin').value = ''; avisoPin(''); mensajeAcceso(mensaje); }
     else { pintarNombres(); }
-    // «Cancelar» solo cuando ya había nombre (es un cambio de turno, no la primera vez)
-    $('#btn-nombre-cancelar').hidden = !(paso === 'nombres' && acceso.nombre);
-    if (!dlg.open) { if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { dlg.setAttribute('open', ''); } }
-    setTimeout(function () {
-      var foco = paso === 'pin' ? $('#pin') : ($('#lista-nombres .boton--primario') || $('#lista-nombres .boton') || $('#btn-nombre-cancelar'));
-      if (foco && !foco.hidden) { foco.focus(); }
-    }, 30);
+    $('#contenido').hidden = true;
+    $('#entrada').hidden = false;
+    window.scrollTo(0, 0);
+    if (!sinFoco) { setTimeout(enfocarAcceso, 30); }
+  }
+  function enfocarAcceso() {
+    if (!entrando() || $('#dlg-pin-malo').open) { return; }
+    var foco = !$('#acceso-pin').hidden ? $('#pin') : ($('#lista-nombres .boton') || null);
+    if (foco) { foco.focus(); }
   }
   function cerrarAcceso() {
-    var dlg = $('#dlg-acceso');
-    if (dlg.open && dlg.close) { dlg.close(); } else { dlg.removeAttribute('open'); }
+    $('#entrada').hidden = true;
+    $('#contenido').hidden = false;
     pintarQuien();
+    pintarHistorial(true);
+    window.scrollTo(0, 0);
     campo.focus();
+  }
+  /** Cierra la sesión: borra PIN y nombre del equipo, limpia el valor y vuelve a «Entrar».
+   *  Lo que estaba «sin subir» se queda guardado y se sube en la próxima sesión. */
+  function cerrarSesion(mensaje) {
+    acceso.pin = ''; acceso.nombre = ''; acceso.uso = 0;
+    guardar('acceso', acceso);
+    guardar('ultimo', null);                                       // el próximo cálculo es una línea nueva
+    campo.value = ''; alCambiarValor();
+    var dlg = $('#dlg-pin-malo'); if (dlg.open && dlg.close) { dlg.close(); }
+    abrirAcceso('pin', mensaje);
+  }
+  /** Marca que alguien está usando la web (se guarda como mucho cada 10 s). */
+  function usar() {
+    if (!acceso.pin) { return; }
+    var ahora = Date.now();
+    if (ahora - acceso.uso > 10000) { acceso.uso = ahora; guardar('acceso', acceso); }
+  }
+  function revisarSesion() {
+    if (!acceso.pin) { return; }
+    var otra = leer('acceso', {}) || {};                         // otra pestaña pudo usarla o cerrarla
+    if (typeof otra.uso === 'number' && otra.uso > acceso.uso) { acceso.uso = otra.uso; }
+    if (!otra.pin && !entrando()) { cerrarSesion('Se cerró la sesión. Escribe el PIN para entrar otra vez.'); return; }
+    if (Date.now() - acceso.uso >= SESION_MS) {
+      cerrarSesion('La sesión se cerró sola: pasaron 5 minutos sin uso. Escribe el PIN para entrar otra vez.');
+    }
   }
   function pintarNombres() {
     var lista = acceso.nombres;
     $('#lista-nombres').innerHTML = lista.map(function (n) {
-      var mio = n === acceso.nombre;
-      return '<button type="button" class="boton ' + (mio ? 'boton--primario' : 'boton--secundario') + '" data-nombre="' + esc(n) + '"' +
-        (mio ? ' aria-current="true"' : '') + '>' + esc(n) + '</button>';
+      return '<button type="button" class="boton boton--secundario" data-nombre="' + esc(n) + '">' + esc(n) + '</button>';
     }).join('');
     var nota = $('#nombres-nota');
-    nota.textContent = lista.length ? 'Se queda en este equipo hasta que alguien toque «Cambiar».' : 'Todavía no hay nombres de recepción configurados. Los cálculos se guardan como «sin nombre».';
+    nota.textContent = lista.length ? 'Escoge tu nombre para entrar. Cada cálculo queda con tu nombre.' : 'Todavía no hay nombres de recepción configurados. Los cálculos se guardan como «sin nombre».';
     nota.hidden = false;
     if (!lista.length) {
       $('#lista-nombres').innerHTML = '<button type="button" class="boton boton--primario" data-nombre="">Seguir</button>';
     }
   }
+  /** Ventana «PIN incorrecto» (X roja que da una vuelta). */
+  function pinMalo(titulo, texto) {
+    var dlg = $('#dlg-pin-malo');
+    $('#pin-malo-titulo').textContent = titulo;
+    $('#pin-malo-texto').textContent = texto;
+    if (dlg.open) { return; }
+    if (typeof dlg.showModal === 'function') { dlg.showModal(); } else { dlg.setAttribute('open', ''); }
+    $('#btn-pin-otra-vez').focus();
+  }
   function eventosAcceso() {
-    var dlg = $('#dlg-acceso');
-    // Esc: solo cierra si ya hay PIN y nombre (la primera vez hay que entrar)
-    dlg.addEventListener('cancel', function (e) {
-      if (!acceso.pin || !acceso.nombre || !$('#acceso-pin').hidden) { e.preventDefault(); return; }
-      e.preventDefault(); cerrarAcceso();
-    });
+    var dlg = $('#dlg-pin-malo');
+    $('#btn-pin-otra-vez').addEventListener('click', function () { if (dlg.close) { dlg.close(); } else { dlg.removeAttribute('open'); } });
+    dlg.addEventListener('close', function () { $('#pin').value = ''; $('#pin').focus(); });
     $('#pin').addEventListener('input', function () { this.value = cifras(this.value); avisoPin(''); });
     $('#form-pin').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -622,36 +674,41 @@
       api('POST', '/api/entrar', null, pin).then(function (r) {
         boton.disabled = false; boton.textContent = 'Entrar';
         if (r.ok) {
-          acceso.pin = pin;
+          acceso.pin = pin; acceso.nombre = ''; acceso.uso = Date.now();
           if (Array.isArray(r.datos.nombres)) { acceso.nombres = r.datos.nombres; }
-          if (acceso.nombre && acceso.nombres.indexOf(acceso.nombre) < 0) { acceso.nombre = ''; }
           guardar('acceso', acceso);
-          if (acceso.nombre) { cerrarAcceso(); sincronizar(true); }
-          else { abrirAcceso('nombres'); }
+          mensajeAcceso('');
+          abrirAcceso('nombres');                                // siempre: hay que decir quién es
           return;
         }
         $('#pin').value = '';
-        if (r.estado === 0) { avisoPin('Sin internet: no se puede revisar el PIN. Inténtalo cuando vuelva la conexión.'); }
-        else if (r.estado === 401) { avisoPin('PIN incorrecto.' + (r.datos.quedan != null ? ' Te quedan ' + r.datos.quedan + (r.datos.quedan === 1 ? ' intento.' : ' intentos.') : '')); }
-        else if (r.estado === 429) { avisoPin('Demasiados intentos. Espera ' + (r.datos.minutos || 15) + ' min y vuelve a intentar.'); }
-        else { avisoPin(r.datos.mensaje || 'No se pudo revisar el PIN. Inténtalo otra vez.'); }
-        $('#pin').focus();
+        if (r.estado === 401) {
+          var q = r.datos.quedan;
+          pinMalo('PIN incorrecto', q != null ? 'Te ' + (q === 1 ? 'queda 1 intento.' : 'quedan ' + q + ' intentos.') : 'Revisa el PIN y vuelve a intentar.');
+        }
+        else if (r.estado === 429) { pinMalo('Demasiados intentos', 'Espera ' + (r.datos.minutos || 15) + ' minutos y vuelve a intentar.'); }
+        else if (r.estado === 0) { avisoPin('Sin internet: no se puede revisar el PIN. Inténtalo cuando vuelva la conexión.'); $('#pin').focus(); }
+        else { avisoPin(r.datos.mensaje || 'No se pudo revisar el PIN. Inténtalo otra vez.'); $('#pin').focus(); }
       });
     });
     $('#lista-nombres').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-nombre]') : null;
-      if (!b) { return; }
+      if (!b || !acceso.pin) { return; }
       var nuevo = b.getAttribute('data-nombre');
-      var cambio = nuevo !== acceso.nombre;
-      acceso.nombre = nuevo;
+      acceso.nombre = nuevo; acceso.uso = Date.now();
       guardar('acceso', acceso);
-      if (cambio) { guardar('ultimo', null); }                    // otro recepcionista: su primer cálculo es una línea nueva
+      guardar('ultimo', null);                                     // cada sesión empieza con una línea nueva
       cerrarAcceso();
       sincronizar(true);
       if (nuevo) { aviso('Calcula: ' + nuevo, 2000); }
     });
-    $('#btn-nombre-cancelar').addEventListener('click', cerrarAcceso);
-    $('#btn-cambiar-nombre').addEventListener('click', function () { abrirAcceso('nombres'); });
+    $('#btn-salir').addEventListener('click', function () { cerrarSesion(''); aviso('Sesión cerrada', 2000); });
+    // cualquier uso de la página cuenta (toques, teclas, rueda del mouse)
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+      document.addEventListener(ev, usar, { passive: true, capture: true });
+    });
+    setInterval(revisarSesion, 10000);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { revisarSesion(); } });
   }
 
   /* ================================================================
@@ -824,10 +881,10 @@
     pintarHistorial();
     pintarQuien();
     sincronizar(true);
-    girar('Preparando la calculadora…', function () {
-      // si el servidor ya pidió el PIN mientras giraba («El PIN cambió»), no se abre otra vez (se borraría el aviso)
-      if ((!acceso.pin || !acceso.nombre) && !$('#dlg-acceso').open) { abrirAcceso(acceso.pin ? 'nombres' : 'pin'); }
-    });
+    // si este equipo no ha entrado, desde el principio se ve solo «Entrar» (detrás de la rueda)
+    if (!acceso.pin || !acceso.nombre) { abrirAcceso(acceso.pin ? 'nombres' : 'pin', '', true); }
+    else { acceso.uso = Date.now(); guardar('acceso', acceso); }
+    girar('Preparando la calculadora…', enfocarAcceso);
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', iniciar); } else { iniciar(); }
 })(window, document);

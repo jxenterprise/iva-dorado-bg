@@ -11,7 +11,7 @@
  *  Índice: 1 variables y letra · 2 base · 3 encabezado ·
  *  4 secciones y tarjetas · 5 campo del valor · 6 botones ·
  *  7 (quitada en la v2: opciones) · 8 resultado · 9 historial ·
- *  10 (quitada en la v2: guía) · 11 pie y crédito · 12 diálogo y aviso ·
+ *  10 (quitada en la v2: guía) · 11 pie y crédito · 12 pantalla «Entrar» y aviso ·
  *  13 (quitada en la v1.0: carga de noche) · 14 pantallas más grandes y más chicas ·
  *  15 accesibilidad y movimiento · 16 hoja de impresión (v1.3)
  * ===================================================================== */
@@ -36,6 +36,8 @@
   --texto-suave: #7F6435;         /* ayudas y etiquetas pequeñas (≥ 4.5:1 sobre los fondos claros) */
   --tinta: #2E2414;               /* lo que escribe la persona */
   --error: #B03A2E;
+  --error-palido: rgba(176, 58, 46, .09);   /* v1.4: fondo de la X roja */
+  --velo-dialogo: rgba(30, 22, 10, .45);   /* v1.4: fondo detrás de la ventana «PIN incorrecto» */
   --error-fondo: #FCEEEA;
   --radio: 18px;
   --radio-campo: 14px;
@@ -46,7 +48,6 @@
   --texto-en-oro: #3E2E14;        /* letra sobre los botones dorados */
   --aviso-fondo: rgba(46, 36, 20, .95);
   --aviso-texto: #FBF8F1;
-  --velo-dialogo: rgba(30, 22, 10, .45);
   /* crédito JX: el dorado es el sello de JX (fijo en todas sus webs) */
   --jx-oro: linear-gradient(180deg, #E8C86A, #C9A84C);
   /* destello para pie claro: dorado muy claro, no blanco (el blanco borraría las letras) */
@@ -125,7 +126,7 @@ strong { color: var(--texto-fuerte); }
 }
 
 /* ---------- 4. Secciones y tarjetas ---------- */
-main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
+main, .entrada { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .seccion { padding-top: 24px; }
 .seccion__titulo {
   display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
@@ -364,19 +365,14 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
   4.5%, 6%, 63.2%, 64.8% { filter: brightness(1.06) drop-shadow(0 0 .25em var(--jx-resplandor)); }
 }
 
-/* ---------- 12. Diálogo y aviso flotante ---------- */
-.dialogo {
-  width: min(460px, calc(100vw - 24px)); padding: 0;
-  border: 1px solid var(--linea); border-radius: 20px; background: var(--superficie); color: var(--texto);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
-}
-.dialogo::backdrop { background: var(--velo-dialogo); }
-.dialogo__caja { padding: 20px 18px 16px; }
-.dialogo__texto { font-size: 16px; color: var(--texto-fuerte); margin-bottom: 16px; }
-.dialogo__botones { display: flex; flex-wrap: wrap; gap: 8px; }
-.dialogo__botones .boton { flex: 1 1 140px; }
-.dialogo .nota { margin-top: 10px; }
-/* v1.2: diálogo «Entrar» (PIN de recepción y quién calcula) — mismo campo y botones de la calculadora */
+/* ---------- 12. Pantalla «Entrar» y aviso flotante ---------- */
+/* v1.4: «Entrar» es una pantalla sola (ya no una ventana encima de la calculadora,
+   pedido de JX). Es una .seccion con su título dorado y una .tarjeta más angosta. */
+.entrada__tarjeta { max-width: 460px; margin: 0 auto; }
+.entrada .seccion__titulo { max-width: 460px; margin-left: auto; margin-right: auto; }
+.entrada__nota { margin-top: 12px; }
+#acceso-pregunta { margin-bottom: 12px; }
+/* PIN y nombres: mismo campo y botones de la calculadora */
 .acceso__pin {
   display: block; width: 100%; height: 58px; padding: 0 16px;
   font-size: 26px; font-weight: 750; letter-spacing: .3em; font-variant-numeric: tabular-nums;
@@ -389,7 +385,30 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 .acceso__entrar { margin-top: 12px; }
 .acceso__nombres { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; }
 .acceso__nombres .boton { width: 100%; }
-.acceso__cancelar { margin-top: 12px; }
+.entrada__mensaje { margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radio-campo); background: var(--oro-palido); color: var(--texto-fuerte); }
+/* v1.4: ventana «PIN incorrecto» — misma tarjeta marfil, radio 20 px; la X roja da una vuelta */
+.dialogo {
+  width: min(420px, calc(100vw - 32px)); padding: 0;
+  border: 1px solid var(--linea); border-radius: 20px; background: var(--superficie); color: var(--texto);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .25);
+}
+.dialogo::backdrop { background: var(--velo-dialogo); }
+.dialogo__caja { padding: 26px 20px 20px; }
+.alerta { text-align: center; }
+.alerta__icono {
+  display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 14px;
+  border-radius: 999px; color: var(--error); background: var(--error-palido);
+  border: 2px solid var(--error);
+}
+.alerta__icono svg { width: 40px; height: 40px; }
+.alerta__titulo { font-size: 20px; font-weight: 800; color: var(--texto-fuerte); }
+.alerta__texto { margin: 6px 0 18px; font-size: 15.5px; color: var(--texto); }
+@media (prefers-reduced-motion: no-preference) {
+  .alerta[open] .alerta__icono { animation: alerta-giro .7s cubic-bezier(.2, .8, .3, 1.15) both; }
+  .alerta[open] .dialogo__caja { animation: alerta-entra .25s ease-out both; }
+}
+@keyframes alerta-giro { from { transform: rotate(-360deg) scale(.4); opacity: 0; } to { transform: rotate(0) scale(1); opacity: 1; } }
+@keyframes alerta-entra { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .aviso {
   position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 60;
   transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px);
@@ -409,10 +428,11 @@ main { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 16px; }
 }
 @media (min-width: 1440px) {
   html { font-size: 17px; }
-  main, .pie { max-width: 680px; }
+  main, .entrada, .pie { max-width: 680px; }
 }
 @media (max-width: 380px) {
   main { padding: 0 12px; }
+  .entrada { padding-left: 12px; padding-right: 12px; }
   .tarjeta { padding: 14px; }
   #valor { font-size: 26px; height: 62px; padding-left: 38px; }
   .valor__signo { font-size: 23px; left: 14px; }

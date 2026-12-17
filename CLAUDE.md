@@ -2,14 +2,14 @@
 
 Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyecto sin adivinar. **Se amplía, nunca se borra lo anterior.** Arriba está lo **VIGENTE**. Abajo del todo, en «📜 HISTORIA», queda sin cambios todo lo que se hizo antes de la v1.0.
 
-> **Versión actual: v1.3** · actualizada el **jueves 17 dic 2026, 2:47 p. m.** (hora de Colombia). Imprimir un día, turnos, Excel, filtros. Ver «🖨️ Imprimir y herramientas (v1.3)». Historial **compartido** (D1 + PIN) desde la v1.2.
+> **Versión actual: v1.4** · actualizada el **jueves 17 dic 2026, 3:07 p. m.** (hora de Colombia). «Entrar» en pantalla sola, X roja, «Salir» y sesión de 5 min sin uso. Ver «🔐 Entrar y sesión (v1.4)». Imprimir y Excel desde la v1.3; historial **compartido** (D1 + PIN) desde la v1.2.
 > Publicada en **https://calculador-iva-dorado-bg.pages.dev/** · Repo: **https://github.com/jxenterprise/iva-dorado-bg** (rama `main`).
 
 ## 🔢 REGLA DE VERSIONES (pedido de JX, 26 nov 2026)
 - Cada actualización sube la versión: **v1.0 → v1.1 → v1.2 → …** El número lo decide JX; si no lo dice, se sube el segundo número en uno.
 - En cada actualización se cambian estas **tres** cosas, con la fecha y la hora reales de Colombia (`date` del equipo: zona «SA Pacific», UTC−5):
-  1. `sitio/index.html` → la línea `.encabezado__version`, debajo del título. ~~Ejemplo: `v1.0 · Actualizada el jueves 26 nov 2026, 10:15 a.&nbsp;m.`~~ **Desde la v1.3 (JX, 17 dic 2026: «solo deja la V.1… no es necesario colocar hora y fecha») la página muestra solo el número**, en la píldora dorada `.version`: `<span class="version">v1.3</span>`. La fecha y la hora siguen en README y CLAUDE.
-     - El «v1.3» del pie de la hoja impresa sale solo: `version()` en `app.js` lo lee de `.version`, así que basta con cambiar el HTML.
+  1. `sitio/index.html` → la línea `.encabezado__version`, debajo del título. ~~Ejemplo: `v1.0 · Actualizada el jueves 26 nov 2026, 10:15 a.&nbsp;m.`~~ **Desde la v1.3 (JX, 17 dic 2026: «solo deja la V.1… no es necesario colocar hora y fecha») la página muestra solo el número**, en la píldora dorada `.version`: `<span class="version">v1.4</span>`. La fecha y la hora siguen en README y CLAUDE.
+     - El número del pie de la hoja impresa sale solo: `version()` en `app.js` lo lee de `.version`, así que basta con cambiar el HTML.
   2. `README.md` → la línea de versión arriba y la tabla «Versiones».
   3. `CLAUDE.md` → la línea «Versión actual» de arriba y «🗓️ Versiones» (qué cambió y por qué).
 
@@ -55,13 +55,33 @@ Contexto para que cualquier chat futuro (de Claude u otra IA) retome este proyec
 - **Tablas:** `calculos (id PK, t, v, i, nombre, cambiado)` con índices en `t` y `cambiado` · `intentos (ip PK, fallos, desde)`.
 - **Lecturas baratas:** al abrir se bajan los 30 días; después solo `?desde=cursor` (filas con `cambiado >=`), para no gastar el límite gratis de D1 (5 M filas leídas/día; desde sep-2026 se corta al pasarlo).
 - **Página** (`app.js`): módulos nuevos 9 «Servidor» (`api`, `subirPendientes`, `bajar`, `sincronizar`) y 10 «Entrar» (`acceso`, `abrirAcceso`, `pintarNombres`, `pintarQuien`). `localStorage`: `iva-dp-bg:historial` (copia + pendientes), `iva-dp-bg:acceso` ({pin, nombre, nombres}), `iva-dp-bg:cursor`, `iva-dp-bg:ultimo` ({id, v}: mismo valor seguido del mismo equipo = misma línea, misma `id`). 401 → «El PIN cambió» y se pide de nuevo.
-- **Diseño:** sin componentes nuevos de otro estilo: el diálogo «Entrar» es `.dialogo` + `.campo__etiqueta` + `.acceso__pin` (copia del `#valor`, 58 px) + `.boton--primario/--secundario`; «Calcula: X · Cambiar» es `.nota` + `.enlace`; «sin subir» es `.historial__pendiente` (`--error`).
+- **Diseño** (en la v1.4 «Entrar» pasó a pantalla sola y «Cambiar» a «Salir»; ver «🔐»): sin componentes nuevos de otro estilo: el diálogo «Entrar» era `.dialogo` + `.campo__etiqueta` + `.acceso__pin` (copia del `#valor`, 58 px) + `.boton--primario/--secundario`; «Calcula: X · Cambiar» es `.nota` + `.enlace`; «sin subir» es `.historial__pendiente` (`--error`).
 
 ### Pruebas v1.2 (17 dic 2026, Wrangler 4.175 `pages dev` con D1 local + Chromium/Playwright, 2 equipos)
 - **API (curl):** PIN bueno/malo, «quedan N», bloqueo a los 5 fallos (429 aun con el PIN bueno), IVA recalculado (1.425.000 → 270.750), nombre fuera de lista rechazado, lo de hace 40 días ignorado. `functions/` no se sirve como archivo.
 - **Navegador (30 comprobaciones, 0 fallos):** pide PIN después de la rueda; Esc no cierra la primera vez; «PIN incorrecto. Te quedan 4 intentos.»; nombres como botones; historial viejo (v1.1) subido como «sin nombre» y lo de 40 días no; calcular sube con el nombre; mismo valor seguido = 1 línea; equipo B ve lo de A y A ve lo de B al revisar; sin internet → «sin subir» + nota, y al volver se sube solo; «Cambiar» con Cancelar/Esc; otro recepcionista con el mismo valor = línea nueva; PIN cambiado → «El PIN cambió» (se arregló que el aviso se borraba al terminar la rueda); 300/360/768/1440 px sin scroll de lado; botones ≥ 44 px; consola sin errores (salvo los 401 y «sin internet» provocados a propósito).
 - **axe-core 4.10 (WCAG 2.2 AA + buenas prácticas):** 0 problemas (diálogo PIN, diálogo nombres, página con historial).
 - **Vista previa real en Cloudflare** (rama de Claude, base de pruebas): las mismas 30 comprobaciones, **0 fallos**, consola sin errores. (Para repetirla hay que vaciar antes la base de pruebas: la prueba cuenta líneas desde cero.) La base de pruebas quedó vacía.
+- **No probado:** Safari/Firefox.
+
+## 🔐 Entrar y sesión (v1.4, 17 dic 2026)
+**Pedido de JX** (con captura de la ventana del PIN encima de la calculadora): «el panel debería ser en una web aparte… que no salga el panel y eso juntos». Después: «si lo coloca mal le sale un modal muy bien diseñado con una X en rojo 360 y con el mismo diseño de la web… si la coloca bien entra pero no al calculador de IVA sino a donde pide quién está usando la web… hasta que no coloque el nombre no se le da ingreso… ese botón de cambiar no permita cambiar… la sesión se cierre automáticamente sola cada 5 minutos». Respuestas (AskUserQuestion):
+| Decisión | Motivo |
+|---|---|
+| **Pantalla de entrada sola** (`<main id="entrada">`, con el logo, el título y la píldora de arriba); `#contenido` (calculadora + historial) escondido mientras tanto | JX: «Pantalla de entrada sola» (Dame lo mejor). Misma dirección, sin otra página. Es un `<main>` aparte para que siempre haya uno visible (axe). |
+| **Sin PIN no se calcula** | JX: «No, primero el PIN». Cada cálculo queda con nombre. |
+| PIN malo / 5 fallos → ventana `#dlg-pin-malo` (`.dialogo.alerta`): **X roja** (`--error`, fondo `--error-palido`) que **da una vuelta de 360°** (`alerta-giro`, 0,7 s; sin giro con «reducir movimiento»), «PIN incorrecto · Te quedan N intentos» o «Demasiados intentos · Espera 15 minutos», botón «Intentar otra vez» | Pedido literal de JX. «Sin internet» sigue en rojo debajo del campo (no es un PIN malo). |
+| Con el PIN bueno **siempre** se pasa a «¿Quién está calculando?» y **no se entra sin escoger** (Esc no sirve) | Pedido de JX; JX: «En la misma pantalla de entrada». |
+| Se quitó **«Cambiar»** (y su «Cancelar»); en su lugar **«Calcula: Nombre · Salir»** | JX: «no permita cambiar»; extras: «Botón Salir» + «Solo el nombre» (sin reloj de sesión). |
+| **Sesión: 5 minutos SIN USO** (`SESION_MS` en `app.js`). Al cerrarse (o con «Salir») se borran **PIN y nombre** del equipo y se piden los dos otra vez, con la nota «La sesión se cerró sola: pasaron 5 minutos sin uso…» | JX: «5 min sin usarla» y «PIN y nombre otra vez» (las dos «Dame lo mejor»). |
+
+**Cómo funciona:** `acceso.uso` (en `iva-dp-bg:acceso`) guarda la última vez que alguien tocó, escribió, hizo clic o movió la rueda (`usar()`, como mucho cada 10 s). `revisarSesion()` corre cada 10 s y al volver a la pestaña; también ve si otra pestaña cerró la sesión. Al abrir la página, una sesión con más de 5 min sin uso (o sin `uso`, de antes de la v1.4) ya está cerrada. `cerrarSesion(mensaje)` limpia el valor, borra `ultimo` y vuelve a «Entrar»; lo «sin subir» se queda y se sube en la próxima sesión. Un 401 (PIN cambiado) también cierra la sesión. **El servidor no cambió.**
+- **Ojo:** cada sincronización con un PIN viejo (401) cuenta como fallo para el bloqueo de 15 min de esa conexión (ya pasaba desde la v1.2).
+
+### Pruebas v1.4 (17 dic 2026, Wrangler `pages dev` + D1 local + Chromium/Playwright)
+- **`e2e14` (39 comprobaciones, 0 fallos):** pantalla sola (logo y título sí; calculadora e historial no); PIN malo → ventana con X roja que gira, «Te quedan 4 intentos», «Intentar otra vez» vuelve al campo; PIN bueno → nombres, sin calculadora, Esc no entra; ya no hay «Cambiar» y «Salir» borra PIN y nombre; PIN cambiado → «El PIN cambió», PIN bueno → nombre otra vez; 6 min sin uso al abrir → pide PIN; con reloj simulado: usándola (clic a los 3 min) no se cierra a los 6 min, y a los 5 min sin uso se cierra sola con la nota; más todo lo de la v1.2 (2 equipos, sin internet, anchos 300–1440 px, botones ≥ 44 px, consola limpia).
+- **`e2e13` (lo de la v1.3) repetido: 0 fallos.**
+- **axe-core 4.10:** 0 problemas (pantalla PIN, ventana PIN malo, pantalla nombres, calculadora).
 - **No probado:** Safari/Firefox.
 
 ## 🖨️ Imprimir y herramientas (v1.3, 17 dic 2026)
@@ -144,6 +164,7 @@ Cualquier sección, componente, botón o página que se agregue a futuro debe us
 | `js/app.js → LLENADO (1150 ms)`, `PAUSA (150 ms)` | cuánto dura la rueda (≈ 2,5 s con la salida del cargador) | comentario del cargador en `index.html`; README §2 |
 | `js/app.js → DIAS_HISTORIAL (7)`, `MAX_HISTORIAL (1000)` | cuántos días se guardan | comentario de HISTORIAL en `index.html`; README §4 |
 | **v1.2:** `js/app.js → DIAS_HISTORIAL (30)`, `MAX_HISTORIAL (5000)`, `REVISAR (30000 ms)`, `LOTE (200)` **y** `functions/api/_comun.js → DIAS_HISTORIAL (30)`, `MAX_FALLOS (5)`, `BLOQUEO_MS (15 min)`, `MAX_LOTE (200)` | días del historial compartido, cada cuánto se revisa, freno del PIN | **los dos `DIAS_HISTORIAL` deben ser iguales**; comentario de HISTORIAL en `index.html`; README §4 |
+| **v1.4:** `js/app.js → SESION_MS (5 min)` | minutos sin uso antes de cerrar la sesión | texto «5 minutos» en `index.html` (pantalla Entrar) y en el mensaje de `revisarSesion()`; README §4 |
 | **v1.3:** `js/app.js → BLOQUES_TURNO` | horas y nombres de los 3 turnos de la hoja impresa y del Excel | README §4 |
 | **v1.2:** Cloudflare → `PIN` y `NOMBRES` | PIN de recepción y la lista de nombres | README §9 (cómo cambiarlos) |
 | `js/app.js → DIAS`, `MESES`, `horaDe()`, `fechaDe()` | cómo se escriben día, fecha y hora en el historial | — |
@@ -222,6 +243,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 ## 🗓️ Versiones (fecha y hora de Colombia)
 | Versión | Fecha y hora | Qué cambió |
 |---|---|---|
+| **v1.4** | **jue 17 dic 2026, 3:07 p. m.** | «Entrar» en pantalla sola (sin la calculadora detrás; sin PIN no se calcula). PIN malo → ventana con X roja que gira 360°. Con el PIN bueno siempre se escoge el nombre. Se quitó «Cambiar»; ahora «Salir». Sesión de 5 minutos sin uso: pide PIN y nombre otra vez. Ver «🔐 Entrar y sesión (v1.4)». |
 | **v1.3** | **jue 17 dic 2026, 2:47 p. m.** | Versión en píldora dorada, solo el número. «Imprimir este día» con hoja propia (logo, totales, turnos 6–2/2–10/10–6, total por recepcionista, firmas, hora de impresión). Excel por día y de 30 días. Filtrar por persona, buscar un valor, copiar desde cada línea. Ver «🖨️ Imprimir y herramientas (v1.3)». |
 | **v1.2** | **jue 17 dic 2026, 2:31 p. m.** | Historial **compartido** (D1 + Pages Functions) con PIN de recepción, quién calculó, 30 días sin borrar y cola «sin subir» sin internet; lo viejo de cada equipo se subió como «sin nombre». Se quitó «Borrar historial» y el diálogo de confirmar. Analítica de Cloudflare apagada en el proyecto. Ver «🗄️ Historial compartido (v1.2)». |
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con enlace a https://jx-enterprise.pages.dev/, maletín y brillo sincronizados (ver «✨ Crédito animado»). Se borró `.footer-dev-co`. El nombre viejo de la marca se cambió por «JX Enterprise» en `index.html` (comentario) y en este archivo. JX pidió documentar y subir. |
