@@ -208,7 +208,7 @@ En el `<head>` van la privacidad (robots/referrer), `theme-color #FBF8F1`, los �
 
 ## `{POR CONFIRMAR}` pendientes
 0. ~~**(v1.2) Los nombres de recepción**~~ ✅ cargados en `NOMBRES` (Production) el 17 dic 2026.
-0. **(v1.2 + v1.3) Permiso de JX para pasar a `main`** (publicarlas en la dirección real).
+0. ~~**(v1.2 + v1.3) Permiso de JX para pasar a `main`**~~ ✅ **Dado el jue 17 dic 2026, 2:50 p. m.** («SI SI TIENES LA AUTORIZACION subelo todo pero antes documentas»). Se pasaron a `main` y se publicaron en la dirección real.
 1. ~~**Permiso para subir a GitHub**~~ ✅ **Resuelto (visto el 2 dic 2026):** la cuenta activa de `gh` en este equipo es jxenterprise, con permiso de escritura. Antes, con Jampier-Developer, daba 403.
 2. **El repo de GitHub es público:** se recomendó volverlo privado (por la regla de privacidad).
 3. ~~**Cómo publica Cloudflare**~~ ✅ **Resuelto (2 dic 2026):** el proyecto está conectado a GitHub (check «Cloudflare Pages» en cada commit) y se publica solo con cada push a `main`.
@@ -227,6 +227,10 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 | **v1.1** | **mié 2 dic 2026, 9:27 a. m.** | Crédito del pie con enlace a https://jx-enterprise.pages.dev/, maletín y brillo sincronizados (ver «✨ Crédito animado»). Se borró `.footer-dev-co`. El nombre viejo de la marca se cambió por «JX Enterprise» en `index.html` (comentario) y en este archivo. JX pidió documentar y subir. |
 | **v1.0** | **jue 26 nov 2026, 10:22 a. m.** | Una sola pantalla: valor → Calcular → IVA 19 % + Copiar. Rueda de carga al entrar y al calcular (≈ 2,5 s). Título «Calculadora De IVA Del 19%» con la versión debajo. Siempre clara (se borró el modo noche y `tema.js`). Pie «JX Enterprise». Historial por días en desplegables (hoy abierto), 7 días, con cantidad e IVA total por día y hora exacta por cálculo, y animación suave al abrir y cerrar. Probada completa. |
 | (antes de v1.0) | 26 nov 2026, en la mañana | Versión inicial: 2 casos (Solo IVA / Alojamiento + IVA), Colombiano/Extranjero, guía, modo noche negro, historial de 24 h. Después hubo un paso intermedio («v2» en la historia de abajo) que se convirtió en la v1.0. |
+
+**Otros hechos del 17 dic 2026:**
+- **2:50 p. m.:** JX autorizó publicar. La rama `claude/amazing-dijkstra-nppnw6` (v1.2 + v1.3, PR #1) se pasó a `main` sin conflictos (avance directo) y Cloudflare la publicó en https://calculador-iva-dorado-bg.pages.dev/ con la base **real** (`calculador-iva-db`) y los 6 nombres de recepción.
+- La base de **pruebas** quedó vacía. En la base real cada equipo, al entrar con el PIN, sube una vez lo que tenía guardado (como «sin nombre»).
 
 **Otros hechos del 26 nov 2026:**
 - Se revisó la web publicada (era idéntica a `sitio/`).
