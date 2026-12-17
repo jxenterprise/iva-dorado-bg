@@ -193,6 +193,7 @@ Hoy (noviembre de 2026) la tarifa es **19 %**. En el Congreso hay un proyecto de
 - ~~**Los nombres de recepción**~~ ✅ Cargados: Jampier Estrada, Yakeline Gil, Angie Dueñas, Cindy Meza, Daniel Bolaño, Jaime Valera.
 - **Si el sistema del hotel acepta los puntos** al pegar (hoy **Copiar** los pone).
 - **La tarifa**: 19 % vigente; estar pendiente del proyecto de ley (punto 10).
+- ~~**Publicar la v1.4**~~ ✅ JX lo autorizó el jue 17 dic 2026, 3:10 p. m.: ya está en `main` y en la dirección real.
 - ~~**Publicar la v1.2 + v1.3**~~ ✅ JX lo autorizó el jue 17 dic 2026, 2:50 p. m.: ya está en `main` y en la dirección real.
 - ~~**La dirección final** en Cloudflare~~ ✅ Lista: https://calculador-iva-dorado-bg.pages.dev/
 

@@ -251,6 +251,7 @@ Tarifa general 19 % (Estatuto Tributario, art. 468): https://actualicese.com/est
 | (antes de v1.0) | 26 nov 2026, en la mañana | Versión inicial: 2 casos (Solo IVA / Alojamiento + IVA), Colombiano/Extranjero, guía, modo noche negro, historial de 24 h. Después hubo un paso intermedio («v2» en la historia de abajo) que se convirtió en la v1.0. |
 
 **Otros hechos del 17 dic 2026:**
+- **3:10 p. m.:** JX autorizó publicar la **v1.4** («si si documenta y súbela»). Se pasó a `main` (avance directo, sin conflictos) y Cloudflare la publicó en la dirección real. Antes se probó en la vista previa (39/39) y la base de pruebas quedó vacía. Al publicarla, cada equipo pide PIN y nombre una vez.
 - **2:50 p. m.:** JX autorizó publicar. La rama `claude/amazing-dijkstra-nppnw6` (v1.2 + v1.3, PR #1) se pasó a `main` sin conflictos (avance directo) y Cloudflare la publicó en https://calculador-iva-dorado-bg.pages.dev/ con la base **real** (`calculador-iva-db`) y los 6 nombres de recepción.
 - La base de **pruebas** quedó vacía. En la base real cada equipo, al entrar con el PIN, sube una vez lo que tenía guardado (como «sin nombre»).
 
